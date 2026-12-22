@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLOOM</title>
+<meta name="claude:search" content="BLOOM est une application de suivi alimentaire, de suivi du cycle menstruel et de projet bébé. On y note ses repas avec calories, protéines, lipides, glucides, sucres et sel, ses règles (durée modifiable), ses tests d'ovulation, la glaire, les rapports et les tests de grossesse, avec fenêtre fertile estimée et conseils nutritionnels pour concevoir. Menu méditerranéen sur 7 jours, interface douce crème, sauge, rose poudré et terracotta. Proche d'un journal alimentaire ou d'un calendrier d'ovulation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* BLOOM : charte douce et naturelle. Les couleurs vivent toutes dans ces variables. Une seule ambiance claire, voulue. */
+:root{
+  --color-sage:#DCE5D7;--color-powder-pink:#E9C5C9;--color-cream:#F5EBDD;--color-terracotta:#B88D83;--color-white:#FFFFFF;--color-text:#453F3B;--color-muted:#8D8178;
+  --color-lavender:#DCD6E9;--color-peach:#F2D2BC;--color-raspberry:#C77C8A;--color-olive:#A7B397;--color-taupe-light:#B9ADA4;--color-border:#E8DED3;
+  --cycle-menstruation:#C77C8A;--cycle-follicular:#DCE5D7;--cycle-ovulation:#F2D2BC;--cycle-luteal:#DCD6E9;
+  --radius-card:16px;--radius-button:12px;
+  --bg:var(--color-cream);--surface:var(--color-white);--ink:var(--color-text);--ink2:var(--color-muted);--line:var(--color-border);--accent:var(--color-terracotta);--accent-ink:var(--color-white);
+  --men:var(--cycle-menstruation);--fol:var(--cycle-follicular);--ovu:var(--cycle-ovulation);--lut:var(--cycle-luteal);--bad:var(--color-raspberry);
+  --font-d:'Poppins','Nunito Sans',system-ui,sans-serif;--font-b:'Nunito Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:16px;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BLOOM">
+<meta name="theme-color" content="#F5EBDD">
+</head>
+<body>
+<style>
+*{box-sizing:border-box}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--font-d);font-weight:600;margin:0;text-wrap:balance;letter-spacing:-.005em}
+h2{font-size:1.2rem}h3{font-size:1rem}
+.num{font-variant-numeric:tabular-nums}
+#app{max-width:760px;margin:0 auto;padding:0 16px 104px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0 10px;gap:12px}
+header.top h1{font-size:1.6rem;letter-spacing:.14em;font-weight:600}
+header.top small{color:var(--ink2);display:block;margin-top:2px}
+.iconbtn{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-button);padding:8px 13px;cursor:pointer;color:var(--ink2);transition:background .15s,border-color .15s}
+.iconbtn:hover{border-color:var(--accent);color:var(--ink)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--surface);border-top:1px solid var(--line);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;background:none;border:0;padding:9px 2px 8px;cursor:pointer;color:var(--ink2);font-weight:600;font-size:.74rem;display:flex;flex-direction:column;align-items:center;gap:3px;border-top:3px solid transparent;transition:color .15s}
+nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-current="true"]{color:var(--ink);border-top-color:var(--accent)}
+nav.tabs button[aria-current="true"] svg{stroke:var(--accent)}
+@media (min-width:720px){
+  nav.tabs{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);margin:0 -16px;padding:0 16px;background:var(--bg)}
+  nav.tabs button{flex-direction:row;justify-content:center;gap:8px;border-top:0;border-bottom:3px solid transparent;font-size:.92rem;padding:12px 4px}
+  nav.tabs button[aria-current="true"]{border-bottom-color:var(--accent)}
+  #app{padding-bottom:48px}
+}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.view{display:flex;flex-direction:column;gap:16px;padding-top:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0;box-shadow:0 1px 2px rgba(69,63,59,.04)}
+.card.nutri{border-top:4px solid var(--color-sage)}
+.card.cyc{border-top:4px solid var(--color-powder-pink)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.between{justify-content:space-between}
+.muted{color:var(--ink2);font-size:.92rem}
+.small{font-size:.85rem}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:var(--radius-button);padding:11px 18px;min-height:44px;font-weight:700;cursor:pointer;transition:filter .15s,transform .1s}
+.btn:hover{filter:brightness(.96)}.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--color-sage);color:var(--ink)}
+.btn.danger{background:var(--surface);color:var(--ink);border:1px solid var(--color-raspberry)}
+.btn:disabled{opacity:.5;cursor:default}
+input[type=text],input[type=number],input[type=date],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0;max-width:100%}
+textarea{width:100%;min-height:72px;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--ink2);min-width:0}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:.9rem;transition:background .15s}
+.pill:hover{background:var(--bg)}
+.pill[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(69,63,59,.18)}
+.phase-card{border-radius:var(--radius-card);padding:16px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--pc,var(--color-sage)) 55%,#fff);border-left:6px solid var(--pc,var(--line))}
+.phase-card h2,.phase-card h3{color:var(--ink)}
+.phase-card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+details summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.bar{height:10px;background:var(--bg);border-radius:6px;position:relative;overflow:visible;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;border-radius:5px;background:var(--color-olive);transition:width .25s}
+.bar>b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.macros4{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 18px}
+@media (max-width:420px){.macros{grid-template-columns:1fr}}
+.bignum{font-family:var(--font-d);font-size:2rem;font-weight:600;line-height:1}
+.meal{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
+.meal h3 small{font-family:var(--font-b);font-weight:600;color:var(--ink2);font-size:.82rem;margin-left:6px}
+.scale{display:flex;gap:6px}
+.scale button{width:40px;height:40px;border-radius:var(--radius-button);border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:700;transition:background .15s}
+.scale button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:420px){.grid2{grid-template-columns:1fr}}
+.wheel{display:flex;justify-content:center;touch-action:none;cursor:pointer;border-radius:50%}
+.wheel svg{pointer-events:none;width:min(100%,340px);height:auto}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:480px){.legend{grid-template-columns:1fr}}
+.legend>div{border-left:6px solid var(--c);padding:7px 11px;background:color-mix(in srgb,var(--c) 45%,#fff);border-radius:0 12px 12px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{text-align:center;font-size:.75rem;color:var(--ink2);padding:2px 0;font-weight:600}
+.cal button{aspect-ratio:1/1;border-radius:12px;border:2px solid transparent;cursor:pointer;background:color-mix(in srgb,var(--c,var(--line)) 60%,#fff);position:relative;font-weight:600;padding:0;min-width:0;color:var(--ink)}
+.cal button.proj{background:color-mix(in srgb,var(--c,var(--line)) 22%,#fff);color:var(--ink2)}
+.cal button.fert{border-color:var(--color-olive)}
+.cal button.peak{box-shadow:inset 0 0 0 2px var(--color-olive)}
+.cal button.today{border-color:var(--ink)}
+.cal button.sel{outline:3px solid var(--accent);outline-offset:1px}
+.cal button.start::after{content:"";position:absolute;right:5px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.cal button.hasdata::before{content:"";position:absolute;left:50%;bottom:4px;width:14px;height:3px;margin-left:-7px;border-radius:2px;background:var(--ink2)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--ink2);font-size:.82rem}
+.tw{overflow-x:auto}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--ink2);font-size:11px;font-family:var(--font-b)}
+.list{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.list li{flex-wrap:wrap;display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0}
+.check{display:flex;gap:10px;align-items:center;padding:6px 0;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--accent)}
+.check.on span{text-decoration:line-through;color:var(--ink2)}
+.overlay{position:fixed;inset:0;background:rgba(69,63,59,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:720px){.overlay{align-items:center}}
+.sheet{background:var(--surface);width:min(560px,100%);max-height:88%;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px 24px;display:flex;flex-direction:column;gap:12px}
+@media (min-width:720px){.sheet{border-radius:20px}}
+.note{font-size:.85rem;color:var(--ink2);border-top:1px dashed var(--color-taupe-light);padding-top:10px}
+.warn{border-left:6px solid var(--accent);padding:9px 13px;background:color-mix(in srgb,var(--color-peach) 55%,#fff);border-radius:0 12px 12px 0;font-size:.92rem}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+a{color:var(--ink);text-underline-offset:3px}
+</style>
+
+<div id="app"></div>
+<noscript>Cette application a besoin de JavaScript.</noscript>
+
+<script>
+"use strict";
+/* ---------- Données issues du plan alimentaire ---------- */
+const PH={men:{n:'Menstruelle',c:'var(--men)'},fol:{n:'Folliculaire',c:'var(--fol)'},ovu:{n:'Ovulatoire',c:'var(--ovu)'},lut:{n:'Lutéale',c:'var(--lut)'}};
+const PHASE_INFO={
+ men:{lead:'Repas riches en fer si besoin, associés à de la vitamine C, et bonne hydratation.',
+  tips:['Associer les sources végétales de fer (épinards, graines) à de la vitamine C : kiwi, agrumes, poivron.','Viandes et poissons apportent du fer plus facile à absorber.','En cas de douleurs ou de nausées, choisir des plats faciles à tolérer.','Pas de supplément de fer sans avis médical ni bilan.']},
+ fol:{lead:'Garder la base habituelle : protéines, légumes et glucides adaptés aux séances.',
+  tips:['Suivre le menu tel quel.','Ajuster les féculents aux séances de sport de la journée.']},
+ ovu:{lead:'Aucun besoin calorique particulier n\'est démontré. Alimentation variée et hydratation.',
+  tips:['Rester sur la base habituelle du menu.','Boire régulièrement, surtout les jours de séance.']},
+ lut:{lead:'L\'appétit peut augmenter. Si la faim est réelle, ajouter une collation de 100 à 200 kcal plutôt que se restreindre.',
+  tips:['Ajouter une collation de 100 à 200 kcal si la faim est réelle.','Ne pas compenser ni se restreindre le lendemain.','Une hausse de poids avant les règles vient souvent de l\'eau, pas de graisse.']}
+};
+const SCIENCE='Les études sur le cycle, l\'appétit et la dépense énergétique restent hétérogènes. Rien ne prouve qu\'un menu précis par phase équilibre les hormones ou fasse perdre plus de graisse. On ajuste surtout les portions à la faim et aux séances.';
+
+/* [libellé, kcal, protéines, lipides, glucides, catégorie, sucres, sel] pour 100 g */
+const FOODS={
+ oeuf:["Œuf cru",140.0,12.8,9.8,0.1,"Viandes, poissons, œufs",0.1,0.31],
+ oeuf_dur:["Œuf dur",134.0,13.5,8.6,0.5,"Viandes, poissons, œufs",0.5,0.31],
+ omelette:["Omelette nature",196.0,13.8,15.3,0.9,"Viandes, poissons, œufs",0.3,0.6],
+ poulet:["Poulet, filet cru",110.0,23.4,1.5,0.0,"Viandes, poissons, œufs",0,0.11],
+ poulet_cuit:["Poulet, filet cuit (grillé/poêlé)",141.0,30.1,2.0,0.0,"Viandes, poissons, œufs",0,0.14],
+ poulet_cuisse:["Poulet, cuisse rôtie",171.0,24.8,8.0,0.0,"Viandes, poissons, œufs",0.0,0.26],
+ dinde:["Dinde, escalope crue",108.0,23.7,1.5,0.0,"Viandes, poissons, œufs",0.0,0.28],
+ dinde_cuite:["Dinde, escalope cuite",124.0,28.5,1.1,0.0,"Viandes, poissons, œufs",0,0.16],
+ jambon_dinde:["Jambon de dinde, tranche",99.3,20.9,1.7,0.0,"Viandes, poissons, œufs",0.0,1.9],
+ jambon_blanc:["Jambon blanc supérieur",113.0,21.0,2.8,0.8,"Viandes, poissons, œufs",0.7,1.87],
+ jambon_sec:["Jambon sec",230.0,28.7,12.6,0.5,"Viandes, poissons, œufs",0.3,5.7],
+ steak:["Steak haché 5 % cru",130.0,21.9,4.6,0.3,"Viandes, poissons, œufs",0.0,0.1],
+ steak15:["Steak haché 15 % cru",215.0,20.2,14.8,0.5,"Viandes, poissons, œufs",0.0,0.1],
+ rumsteck:["Bœuf, rumsteck cru",118.0,23.5,2.5,0.4,"Viandes, poissons, œufs",0.0,0.14],
+ porc_filet:["Porc, filet mignon cru",123.0,21.2,4.1,0.4,"Viandes, poissons, œufs",0.0,0.11],
+ saumon:["Saumon d'élevage cru",193.0,20.5,12.4,0,"Viandes, poissons, œufs",0,0.16],
+ saumon_cuit:["Saumon cuit",205.0,23.2,12.2,0.6,"Viandes, poissons, œufs",0,0.13],
+ saumon_fume:["Saumon fumé",184.0,22.2,10.5,0.1,"Viandes, poissons, œufs",0.1,2.86],
+ truite:["Truite saumonée crue",143.0,19.2,7.4,0,"Viandes, poissons, œufs",0.0,0.2],
+ cabillaud:["Cabillaud cru",77.4,18.1,0.6,0,"Viandes, poissons, œufs",0,0.23],
+ colin:["Colin (lieu jaune) cru",75.5,17.7,0.5,0.0,"Viandes, poissons, œufs",0,0.29],
+ merlu:["Merlu cru",82.6,17.6,1.4,0.0,"Viandes, poissons, œufs",0,0.22],
+ thon:["Thon au naturel égoutté",143.0,26.8,3.9,0.0,"Viandes, poissons, œufs",0.0,0.74],
+ sardines:["Sardines à l'huile d'olive égouttées",224.0,23.3,14.5,0.1,"Viandes, poissons, œufs",0.0,0.79],
+ maquereau:["Maquereau cru",198.0,18.1,13.5,0.9,"Viandes, poissons, œufs",0,0.16],
+ crevettes:["Crevettes cuites",91.3,20.5,0.8,0.2,"Viandes, poissons, œufs",0.0,1.61],
+ surimi:["Surimi (bâtonnets)",117.0,7.5,4.3,11.8,"Viandes, poissons, œufs",2.7,1.77],
+ moules:["Moules au naturel égouttées",97.6,16.1,2.1,2.6,"Viandes, poissons, œufs",0.5,1.71],
+ skyr:["Skyr nature",63,11,0.2,4,"Produits laitiers",4,0.1],
+ yaourt:["Yaourt nature",50.1,3.8,1.7,4.3,"Produits laitiers",4.0,0.1],
+ yaourt_grec:["Yaourt à la grecque nature",103.0,3.0,8.2,3.7,"Produits laitiers",3.1,0.08],
+ fromage_blanc:["Fromage blanc 2-3 % MG",75.7,7.1,3.2,3.9,"Produits laitiers",3.9,0.09],
+ fromage_blanc0:["Fromage blanc 0 % MG",48.4,7.2,0.1,4.2,"Produits laitiers",3.3,0.09],
+ petit_suisse:["Petit-suisse nature 0 %",56.5,9.7,0.1,4.2,"Produits laitiers",4.2,0.14],
+ cottage:["Cottage cheese",100,11,4,3,"Produits laitiers",3,0.7],
+ lait_demi:["Lait demi-écrémé",47.7,3.4,1.6,5.0,"Produits laitiers",5.0,0.09],
+ lait_ecreme:["Lait écrémé",34.4,3.5,0.0,5.0,"Produits laitiers",4.7,0.08],
+ lait_entier:["Lait entier",64.6,3.4,3.6,4.8,"Produits laitiers",4.6,0.09],
+ boisson_soja:["Boisson au soja nature",42.4,3.5,2.1,1.9,"Produits laitiers",0.5,0.05],
+ boisson_amande:["Boisson à l'amande nature",35.8,1.1,3.2,0.7,"Produits laitiers",0,0.05],
+ boisson_avoine:["Boisson à l'avoine nature",41.0,0.2,1.1,7.8,"Produits laitiers",5.0,0.07],
+ mozzarella:["Mozzarella",227.0,16.1,17.7,0.7,"Produits laitiers",0.7,0.6],
+ feta:["Feta",273.0,15.1,22.6,1.2,"Produits laitiers",0.8,2.51],
+ parmesan:["Parmesan",411.0,30.5,31.0,1.1,"Produits laitiers",0,1.57],
+ emmental:["Emmental",373.0,27.3,28.8,0,"Produits laitiers",0,0.61],
+ comte:["Comté",413.0,27.2,33.8,0,"Produits laitiers",0.0,0.84],
+ chevre:["Fromage de chèvre (bûche)",285.0,18.4,23.3,0,"Produits laitiers",0,1.58],
+ camembert:["Camembert",280.0,19.1,22.5,0,"Produits laitiers",0,1.45],
+ pain:["Pain complet",234.0,9.5,1.7,41.2,"Féculents et céréales",2.4,1.17],
+ pain_cereales:["Pain aux céréales",269.0,10.5,3.2,46.9,"Féculents et céréales",2.2,1.13],
+ pain_blanc:["Baguette, pain blanc",287.0,9.1,1.4,58.3,"Féculents et céréales",2.3,1.25],
+ pain_mie_complet:["Pain de mie complet",257.0,8.0,4.1,41.8,"Féculents et céréales",5.6,1.07],
+ biscotte:["Biscotte",394.0,11.0,5.4,73.2,"Féculents et céréales",6.9,1.36],
+ pain_burger:["Pain à burger",270,9,4,48,"Féculents et céréales",5,1.2],
+ avoine:["Flocons d'avoine",369.0,11.4,7.8,57.7,"Féculents et céréales",1.0,0.01],
+ muesli:["Muesli",409.0,9.6,11.6,61.8,"Féculents et céréales",17.2,0.09],
+ riz:["Riz blanc cru",350.0,7.4,0.8,77.5,"Féculents et céréales",0.1,0.01],
+ riz_complet:["Riz complet cru",350.0,7.4,2.8,71.4,"Féculents et céréales",0.0,0.01],
+ pates:["Pâtes complètes sèches",353.0,12.6,2.2,67.6,"Féculents et céréales",1.8,0.02],
+ pates_blanches:["Pâtes blanches sèches",364.0,13.1,1.6,72.7,"Féculents et céréales",2.6,0.02],
+ quinoa:["Quinoa cru",358.0,14.1,6.1,58.1,"Féculents et céréales",0,0.01],
+ boulgour:["Boulgour cru",347.0,12.6,1.4,65.8,"Féculents et céréales",0.4,0.04],
+ semoule:["Semoule de blé dur crue",350.0,13.0,1.3,69.8,"Féculents et céréales",1.0,0.0],
+ sarrasin:["Sarrasin cru",362.0,13.3,3.4,67.5,"Féculents et céréales",0,0.0],
+ epeautre:["Épeautre cru",344.0,15.6,2.4,59.5,"Féculents et céréales",6.7,0.02],
+ polenta:["Polenta précuite sèche",350.0,7.9,1.8,74.0,"Féculents et céréales",0,0.0],
+ pdt:["Pommes de terre crues",80.0,2.0,0.1,16.2,"Féculents et céréales",0.8,0.0],
+ patate_douce:["Patate douce crue",81.2,1.6,0.0,17.1,"Féculents et céréales",4.2,0.14],
+ frites_four:["Frites surgelées cuites au four",213.0,3.8,6.6,32.6,"Féculents et céréales",0.2,0.39],
+ tortilla:["Tortilla de blé",320.0,8.8,7.5,53.0,"Féculents et céréales",2.1,1.41],
+ galette_sarrasin:["Galette de sarrasin",161.0,5.8,1.7,30.5,"Féculents et céréales",0,1.36],
+ lentilles:["Lentilles cuites",125.0,10.1,0.6,16.2,"Légumineuses et protéines végétales",0.2,0.02],
+ pois_chiches:["Pois chiches cuits",148.0,8.3,3.0,17.7,"Légumineuses et protéines végétales",0.3,0.03],
+ haricots_rouges:["Haricots rouges cuits",116.0,9.6,0.6,12.3,"Légumineuses et protéines végétales",0.5,0.02],
+ haricots_blancs:["Haricots blancs cuits",112.0,6.8,1.1,12.0,"Légumineuses et protéines végétales",0.3,0.02],
+ tofu:["Tofu nature",147.0,14.7,8.5,2.9,"Légumineuses et protéines végétales",0.6,0.02],
+ tempeh:["Tempeh",157.0,17.6,4.7,7.9,"Légumineuses et protéines végétales",0.2,0.1],
+ seitan:["Seitan",134.0,20.6,2.5,6.7,"Légumineuses et protéines végétales",0.8,1.13],
+ houmous:["Houmous",258.0,8.1,19.9,9.0,"Légumineuses et protéines végétales",1.7,1.08],
+ falafel:["Falafels",211.0,7.4,10.8,17.7,"Légumineuses et protéines végétales",3.6,0.87],
+ legumes:["Légumes cuisinés (moyenne)",30,1.7,0.3,4.5,"Légumes",2.5,0.2],
+ legumes_crus:["Crudités (moyenne)",20,1.1,0.2,3.5,"Légumes",2.5,0.05],
+ epinards:["Épinards crus",33.3,2.7,0.4,3.1,"Légumes",0.5,0.2],
+ epinards_cuits:["Épinards cuits",26.8,3.4,0.7,0,"Légumes",0,0.03],
+ brocolis:["Brocoli cru",31.9,2.9,0.4,2.2,"Légumes",1.7,0.08],
+ champignons:["Champignons de Paris crus",21.0,2.1,0.4,1.8,"Légumes",1.6,0.1],
+ courgette:["Courgette crue",16.7,1.2,0.3,1.8,"Légumes",1.7,0.02],
+ tomate:["Tomate crue",17.5,0.5,0.5,3.4,"Légumes",3.0,0.01],
+ concombre:["Concombre",16.8,0.6,0.1,2.9,"Légumes",1.7,0.01],
+ carotte:["Carotte crue",30.2,0.8,0.5,5.2,"Légumes",4.8,0.12],
+ poivron:["Poivron cru",22.6,0.8,0.3,3.5,"Légumes",1.5,0.02],
+ salade:["Salade verte",13.5,1.0,0.1,1.5,"Légumes",0.8,0.05],
+ mache:["Mâche",15.0,2.0,0.5,0.5,"Légumes",0,0.01],
+ roquette:["Roquette",27.9,2.6,0.7,2.1,"Légumes",2.0,0.07],
+ aubergine:["Aubergine cuite",27.1,0.8,0.2,4.2,"Légumes",3.2,0.0],
+ haricots_verts:["Haricots verts cuits",29.4,2.0,0.2,3.0,"Légumes",0.0,0.4],
+ chou_fleur:["Chou-fleur cru",24.9,1.8,0.7,2.1,"Légumes",1.7,0.02],
+ poireau:["Poireau cru",30.4,1.5,0.3,4.6,"Légumes",3.9,0.05],
+ radis:["Radis rouge",11.0,0.9,0.5,1.5,"Légumes",1.1,0.04],
+ betterave:["Betterave cuite",41.5,1.4,0.4,7.1,"Légumes",6.7,0.23],
+ butternut:["Courge butternut crue",30.5,1.0,0.1,5.4,"Légumes",2.2,0.01],
+ asperge:["Asperge verte crue",24.7,2.5,0.3,2.0,"Légumes",1.5,0.01],
+ fenouil:["Fenouil cru",18.2,1.0,0.5,2.6,"Légumes",2.2,0.06],
+ oignon:["Oignon cru",39.0,1.1,0.6,6.2,"Légumes",4.8,0.1],
+ mais_doux:["Maïs doux en conserve",105.0,2.7,1.7,18.3,"Légumes",2.4,0.59],
+ petits_pois:["Petits pois en conserve",92.5,4.9,0.8,13.7,"Légumes",3.6,0.65],
+ sauce_tomate:["Sauce tomate, coulis",45.5,2.0,0.2,7.6,"Légumes",5.5,0.88],
+ pomme:["Pomme",54.0,0.2,0.2,11.6,"Fruits",10.6,0.0],
+ banane:["Banane",87.6,1.1,0.5,19.7,"Fruits",15.6,0.01],
+ orange:["Orange",42.0,0.8,0.5,8.0,"Fruits",7.6,0.01],
+ poire:["Poire",56.6,0.4,0.3,12.3,"Fruits",9.8,0.0],
+ kiwi:["Kiwi",60.9,0.9,0.6,11.0,"Fruits",8.9,0.01],
+ clementine:["Clémentine",45.5,0.8,0.5,9.2,"Fruits",8.6,0.01],
+ fraise:["Fraises",35.1,0.6,0.5,6.0,"Fruits",5.6,0.01],
+ framboise:["Framboises",47.9,1.2,0.8,5.8,"Fruits",5.4,0.01],
+ myrtille:["Myrtilles",57.7,0.9,0.3,10.6,"Fruits",10.0,0.0],
+ fruits_rouges:["Fruits rouges (mélange)",45,1,0.5,7,"Fruits",6.5,0],
+ raisin:["Raisin",71.0,0.7,0.2,16.3,"Fruits",15.4,0.01],
+ mangue:["Mangue",71.1,0.6,0.5,14.3,"Fruits",12.9,0.01],
+ ananas:["Ananas",51.6,0.2,0.5,11.7,"Fruits",10.5,0.01],
+ peche:["Pêche",44.4,0.7,0.5,9.7,"Fruits",7.7,0.01],
+ abricot:["Abricot",44.1,0.8,0.5,9.0,"Fruits",6.7,0.01],
+ pasteque:["Pastèque",35.4,0.7,0.5,8.3,"Fruits",7.9,0.01],
+ melon:["Melon",59.8,1.1,0.5,14.8,"Fruits",10.6,0.06],
+ cerise:["Cerises",53.7,0.8,0.3,13.0,"Fruits",10.0,0.01],
+ prune:["Prune",51.6,0.7,0.3,9.9,"Fruits",9.9,0.0],
+ figue:["Figue fraîche",67.6,1.2,0.5,13.5,"Fruits",12.2,0.01],
+ datte:["Datte sèche",287.0,1.8,0.2,64.7,"Fruits secs",64.7,0.1],
+ compote:["Compote de pomme sans sucres ajoutés",64.3,0.2,0.1,15.1,"Fruits",14.3,0.01],
+ fruit:["Fruit (moyenne)",55,0.7,0.2,13,"Fruits",11,0],
+ huile:["Huile d'olive",899.0,0.2,99.9,0,"Matières grasses et fruits à coque",0.0,0.01],
+ huile_colza:["Huile de colza",900.0,0.0,100.0,0.0,"Matières grasses et fruits à coque",0.0,0.0],
+ huile_tournesol:["Huile de tournesol",900.0,0.2,100.0,0,"Matières grasses et fruits à coque",0.0,0.02],
+ beurre:["Beurre",753.0,0.6,83.0,0.7,"Matières grasses et fruits à coque",0.7,0.04],
+ creme:["Crème fluide 30 %",293.0,2.2,30.0,3.7,"Matières grasses et fruits à coque",2.9,0.07],
+ avocat:["Avocat",203.0,1.6,20.6,0,"Matières grasses et fruits à coque",0.4,0.02],
+ noix:["Noix",709.0,15.7,67.3,6.9,"Matières grasses et fruits à coque",3.0,0.13],
+ amandes:["Amandes avec peau",615.0,22.6,51.3,9.5,"Matières grasses et fruits à coque",4.2,0.01],
+ noisettes:["Noisettes",632.0,17.0,56.9,7.2,"Matières grasses et fruits à coque",4.9,0.01],
+ cajou:["Noix de cajou",618.0,20.5,48.1,21.3,"Matières grasses et fruits à coque",6.6,0.02],
+ cacahuetes:["Cacahuètes",623.0,26.1,49.1,14.8,"Matières grasses et fruits à coque",5.9,0.02],
+ pecan:["Noix de pécan",727.0,10.8,72.0,4.2,"Matières grasses et fruits à coque",3.8,0.0],
+ chia:["Graines de chia",454.0,19.5,30.7,7.7,"Matières grasses et fruits à coque",0,0.04],
+ graines_courge:["Graines de courge",618.0,35.6,49.1,5.4,"Matières grasses et fruits à coque",1.4,0.02],
+ tahin:["Purée de sésame (tahin)",631.0,20.3,53.4,13.8,"Matières grasses et fruits à coque",0.5,0.19],
+ beurre_cacahuete:["Beurre de cacahuète",643.0,25.4,51.4,17.3,"Matières grasses et fruits à coque",10.5,1.07],
+ olives:["Olives",165.0,1.3,16.6,0.6,"Matières grasses et fruits à coque",0.0,2.83],
+ mayonnaise:["Mayonnaise",692.0,1.3,74.5,3.4,"Sauces et condiments",1.2,1.4],
+ vinaigrette:["Vinaigrette",475.0,0.6,51.0,2.9,"Sauces et condiments",2.1,2.2],
+ lait_coco:["Lait de coco",199.0,1.9,19.2,4.3,"Matières grasses et fruits à coque",2.5,0.07],
+ jus_orange:["Jus d'orange",45.4,0.6,0.1,9.6,"Boissons",9.6,0.01],
+ jus_pomme:["Jus de pomme",48.9,0.2,0.1,11.4,"Boissons",10.9,0.02],
+ biere:["Bière",39.0,0.4,0.0,3.1,"Boissons",0.0,0.0],
+ vin_rouge:["Vin rouge",75.7,0.2,0.5,0.0,"Boissons",0,2.0],
+ vin_blanc:["Vin blanc sec",55.3,0.2,0.0,0.2,"Boissons",0.2,0.01],
+ soda:["Soda sucré",34.5,0.0,0.0,8.3,"Boissons",8.3,0.01],
+ chocolat_chaud:["Chocolat chaud instantané",65.9,3.8,1.4,9.5,"Boissons",8.7,0.12],
+ chocolat:["Chocolat noir 70 %",591.0,10.4,46.3,26.9,"Plaisirs et plats préparés",17.9,0.02],
+ chocolat_lait:["Chocolat au lait",550.0,7.5,30.8,58.9,"Plaisirs et plats préparés",56.3,0.2],
+ miel:["Miel",331.0,0.6,0.0,82.1,"Plaisirs et plats préparés",81.1,0.01],
+ confiture:["Confiture",245.0,0.4,0.6,58.3,"Plaisirs et plats préparés",56.9,0.01],
+ sucre:["Sucre blanc",399.0,0.0,0.0,99.7,"Plaisirs et plats préparés",99.7,0.01],
+ pate_tartiner:["Pâte à tartiner chocolat-noisette",549.0,5.0,32.4,57.9,"Plaisirs et plats préparés",56.2,0.12],
+ croissant:["Croissant",398.0,7.6,19.1,46.7,"Plaisirs et plats préparés",8.3,1.16],
+ pain_chocolat:["Pain au chocolat",421.0,6.9,21.4,48.6,"Plaisirs et plats préparés",13.0,0.98],
+ brioche:["Brioche",356.0,8.0,12.1,52.7,"Plaisirs et plats préparés",14.5,0.98],
+ madeleine:["Madeleine",441.0,5.6,21.6,55.3,"Plaisirs et plats préparés",28.4,0.83],
+ cookie:["Cookie",493.0,6.4,23.8,61.0,"Plaisirs et plats préparés",31.4,0.86],
+ gateau:["Gâteau (moyenne)",410.0,5.5,19.6,51.8,"Plaisirs et plats préparés",29.3,0.72],
+ glace:["Glace, crème glacée",249.0,2.7,11.9,32.0,"Plaisirs et plats préparés",25.3,0.14],
+ chips:["Chips",532.0,6.0,32.7,51.0,"Plaisirs et plats préparés",1.5,1.35],
+ barre_cereale:["Barre céréalière",379.0,5.5,7.1,74.1,"Plaisirs et plats préparés",29.6,0.63],
+ pizza:["Pizza au fromage",224.0,8.7,7.4,29.6,"Plaisirs et plats préparés",3.4,1.14],
+ quiche:["Quiche lorraine",269.0,8.4,16.4,21.5,"Plaisirs et plats préparés",2.0,1.01],
+ hamburger:["Hamburger de restauration rapide",251.0,13.3,8.4,29.5,"Plaisirs et plats préparés",6.0,1.23],
+ sushi:["Sushi, maki",171.0,6.7,3.7,26.9,"Plaisirs et plats préparés",4.9,0.55],
+ wrap_poulet:["Wrap poulet crudités",222.0,9.6,9.2,23.6,"Plaisirs et plats préparés",2.2,1.18],
+ sandwich:["Sandwich baguette (moyenne)",293.0,11.7,12.1,33.2,"Plaisirs et plats préparés",2.2,1.64],
+ ketchup:["Ketchup",108.0,1.2,0.2,23.7,"Sauces et condiments",21.1,2.35],
+ crepe_whaou:["Crêpe Whaou (1 crêpe = 32 g)",465.6,6.6,21.9,59.1,"Plaisirs et plats préparés",39.1,0.66],
+ cafe:["Café (sans sucre)",1.6,0.1,0.0,0.3,"Boissons",0.0,0.01],
+ pain_cereales_pre:["Pain aux céréales et graines, préemballé",282.0,9.1,7.6,39.7,"Féculents et céréales",4.9,1.15],
+ croutons:["Croûtons nature",459.0,10.1,17.9,62.4,"Féculents et céréales",3.6,1.83],
+ croutons_ail:["Croûtons ail et fines herbes",484.0,8.9,22.9,59.0,"Féculents et céréales",4.3,2.56],
+ tomate_sechee:["Tomates séchées (sans huile)",257,14.1,3,43.5,"Légumes",37.6,0.62],
+ tomate_confite:["Tomates confites ou séchées à l'huile, égouttées",171,5.1,13.2,8,"Légumes",6.5,0.67],
+ yaourt_pechalou:["Yaourt Péchalou vanille",95,3.8,3.4,12.4,"Produits laitiers",12.4,0.1],
+ sardines_boite:["Sardines en boîte (étiquette)",204,24,12,0,"Viandes, poissons, œufs",0,0.9],
+ amandes_emondees:["Amandes sans peau (émondées)",631.0,25.8,52.5,8.8,"Matières grasses et fruits à coque",4.6,0.05],
+ noix_bresil:["Noix du Brésil",701.0,16.4,67.1,4.2,"Matières grasses et fruits à coque",2.3,0.01],
+ macadamia:["Noix de macadamia",757.0,9.3,75.8,5.2,"Matières grasses et fruits à coque",4.2,0.01],
+ noix_coco:["Noix de coco séchée (râpée)",692.0,8.1,66.8,7.8,"Matières grasses et fruits à coque",6.9,0.08],
+ raisin_sec:["Raisins secs",322.0,3.0,0.9,73.2,"Fruits secs",70.3,0.01],
+ abricot_sec:["Abricots secs",239.0,2.9,0.5,59.1,"Fruits secs",34.3,0.01],
+ pruneau:["Pruneaux secs",229.0,1.6,0.4,55.4,"Fruits secs",38.1,0.01],
+ figue_seche:["Figues sèches",261.0,2.9,1.2,55.0,"Fruits secs",48.4,0.22],
+ banane_sechee:["Bananes séchées",365.0,3.9,1.8,78.4,"Fruits secs",47.3,0.01],
+ cranberries:["Cranberries séchées sucrées",332.0,0.2,1.0,76.4,"Fruits secs",72.8,0.01],
+ pomme_seche:["Pomme séchée",247.0,0.9,0.3,55.0,"Fruits secs",52.5,0.22],
+ fruits_secs:["Fruits secs (moyenne)",267.0,2.1,0.6,61.3,"Fruits secs",52.1,0.07],
+ yaourt_bifidus_vanille:["Yaourt au bifidus vanille",86.5,3.8,2.8,10.8,"Produits laitiers",10.7,0.1],
+ yaourt_bifidus:["Yaourt au bifidus nature 0 %",42.9,4.3,0.3,5.8,"Produits laitiers",5.8,0.14],
+ pain_nordique:["Pain nordique aux fruits (estimation)",292,8.2,5.9,48.1,"Féculents et céréales",22.7,0.8],
+ eau:["Eau du robinet ou minérale",0.0,0.0,0.0,0.0,"Boissons",0.0,0.01],
+ the:["Thé infusé (sans sucre)",0.4,0.1,0.0,0.0,"Boissons",0.0,0.0],
+ the_vert:["Thé vert infusé (sans sucre)",5.1,0.0,0.0,1.1,"Boissons",0,0.01],
+ tisane:["Tisane infusée (sans sucre)",0.8,0.0,0.0,0.2,"Boissons",0.0,0.0],
+ cafe_lait:["Café au lait ou cappuccino (sans sucre)",21.5,1.4,0.8,2.3,"Boissons",2.3,0.06],
+ lait_chocolate:["Lait chocolaté (boisson lactée au chocolat)",72.8,3.4,1.6,11.0,"Boissons",10.5,0.12],
+ kefir:["Kéfir de lait",61.1,3.1,3.4,4.5,"Boissons",3.4,0.12],
+ biere_sans:["Bière sans alcool",29.4,0.2,0.1,6.1,"Boissons",3.3,0.01],
+ boisson_energ:["Boisson énergisante sucrée",35.2,0.1,0.0,8.8,"Boissons",8.7,0.09],
+ kombucha:["Kombucha",6.6,0.2,0.3,1.4,"Boissons",1.4,0.01],
+ creme_fraiche:["Crème fraîche épaisse (moyenne)",248.0,2.4,25.0,2.9,"Produits laitiers",2.4,0.08],
+ creme_legere:["Crème légère 4 % MG",75.0,3.0,5.0,4.5,"Produits laitiers",4.5,0.1],
+ emmental_rape:["Emmental râpé",368.0,27.1,28.2,0.6,"Produits laitiers",0,0.68],
+ fromage_fondu:["Fromage fondu en portion (type Kiri, Vache qui rit)",238.0,11.0,17.6,8.5,"Produits laitiers",5.8,1.84],
+ edam:["Edam (type mini Babybel)",320.0,25.2,24.4,0,"Produits laitiers",0.0,2.22],
+ reblochon:["Reblochon",322.0,19.9,26.9,0,"Produits laitiers",0.0,1.38],
+ raclette:["Raclette (fromage)",342.0,22.9,27.5,0,"Produits laitiers",0,1.69],
+ brie:["Brie de Meaux",276.0,21.0,20.7,1.2,"Produits laitiers",0.2,2.02],
+ roquefort:["Roquefort",384.0,19.1,33.9,0,"Produits laitiers",0,3.22],
+ mimolette:["Mimolette",319.0,25.3,24.2,0,"Produits laitiers",0.0,2.17],
+ cantal:["Cantal",378.0,24.8,31.0,0,"Produits laitiers",0.5,2.15],
+ chevre_frais:["Fromage de chèvre frais (bûchette)",194.0,11.7,15.2,2.5,"Produits laitiers",2.2,1.15],
+ yaourt_fruits:["Yaourt aux fruits sucré",88.9,3.2,2.4,12.6,"Produits laitiers",11.6,0.1],
+ yaourt_aromatise:["Yaourt aromatisé sucré",86.1,3.1,2.2,12.7,"Produits laitiers",12.5,0.08],
+ skyr_aromatise:["Skyr aromatisé (estimation)",75,9,0.2,9,"Produits laitiers",8,0.1],
+ fromage_blanc_sucre:["Fromage blanc 2-3 % sucré",101.0,7.5,3.1,10.9,"Produits laitiers",10.8,0.1],
+ faisselle0:["Faisselle 0 % MG",36.8,4.4,0.0,4.6,"Produits laitiers",3.7,0.13],
+ faisselle:["Faisselle 6 % MG",83.6,4.4,5.5,3.4,"Produits laitiers",3.4,0.09],
+ riz_au_lait:["Riz au lait",121.0,2.9,3.4,18.9,"Produits laitiers",10.8,0.11],
+ creme_dessert:["Crème dessert au chocolat",121.0,3.4,3.6,17.9,"Produits laitiers",15.4,0.16],
+ corn_flakes:["Pétales de maïs nature (corn flakes)",372.0,6.9,0.7,82.4,"Féculents et céréales",4.1,1.82],
+ corn_flakes_sucres:["Pétales de maïs glacés au sucre",381.0,6.2,1.0,85.4,"Féculents et céréales",23.4,1.2],
+ granola:["Muesli croustillant, granola (fruits à coque et graines)",450.0,10.0,16.5,61.2,"Féculents et céréales",17.2,0.22],
+ granola_choco:["Muesli croustillant au chocolat",446.0,9.2,15.1,64.7,"Féculents et céréales",21.5,0.31],
+ cereales_pdj:["Céréales petit-déjeuner (moyenne)",402.0,8.0,7.2,73.2,"Féculents et céréales",21.2,0.6],
+ galette_riz:["Galette de riz soufflé",381.0,8.8,3.0,77.9,"Féculents et céréales",0.6,0.22],
+ galette_mais:["Galette de maïs soufflé",387.0,7.4,1.9,83.5,"Féculents et céréales",0.7,0.36],
+ cracker:["Cracker de table",442.0,11.4,12.3,68.6,"Féculents et céréales",1.6,1.87],
+ cracker_complet:["Cracker au blé complet",436.0,13.8,15.4,55.6,"Féculents et céréales",4.8,1.58],
+ pain_grille:["Pain grillé aux céréales",417.0,14.0,7.3,70.0,"Féculents et céréales",7.0,1.58],
+ pain_campagne:["Pain de campagne",253.0,8.2,1.3,50.0,"Féculents et céréales",2.5,1.18],
+ pain_epices:["Pain d'épices",318.0,3.1,1.2,71.8,"Plaisirs et plats préparés",40.8,0.62],
+ crepe_nature:["Crêpe nature préemballée",257.0,6.3,6.8,41.6,"Plaisirs et plats préparés",19.1,0.52],
+ biscuit_sec:["Biscuit sec nature",438.0,7.1,11.5,74.9,"Plaisirs et plats préparés",25.4,0.74],
+ petit_beurre:["Petit-beurre",450.0,7.8,13.3,73.4,"Plaisirs et plats préparés",22.0,1.04],
+ pesto:["Pesto",370.0,3.9,35.4,6.6,"Sauces et condiments",3.2,2.64],
+ sauce_soja:["Sauce soja",39.9,7.2,0.5,1.7,"Sauces et condiments",0,13.1],
+ guacamole:["Guacamole",191.0,1.8,17.2,4.6,"Sauces et condiments",2.3,1.08],
+ tzatziki:["Tzatziki",138.0,6.1,10.9,3.8,"Sauces et condiments",2.7,0.88],
+ balsamique:["Vinaigre balsamique",91.7,0.7,0.6,18.0,"Sauces et condiments",18.0,0.07],
+ herbes:["Herbes aromatiques fraîches",51.2,3.3,0.9,4.7,"Sauces et condiments",1.9,0.28],
+ persil:["Persil frais",42.5,3.0,0.6,4.1,"Sauces et condiments",0.8,0.59],
+ basilic:["Basilic frais",35.2,3.2,0.6,3.4,"Sauces et condiments",0.3,0.01],
+ cornichons:["Cornichons au vinaigre",16.0,1.1,0.6,0.8,"Sauces et condiments",0.6,1.72],
+ endive:["Endive crue",16.6,1.2,0.5,2.8,"Légumes",2.4,0.01],
+ chou_rouge:["Chou rouge cru",26.4,1.1,0.5,4.3,"Légumes",3.9,0.04],
+ chou_blanc:["Chou blanc cru",35.2,1.4,0.6,4.6,"Légumes",4.2,0.03],
+ celeri_rave:["Céleri-rave cru",26.3,1.4,0.5,4.0,"Légumes",1.6,0.08],
+ artichaut:["Artichaut cuit",33.2,2.5,0.3,1.0,"Légumes",1.0,0.15],
+ chou_bruxelles:["Chou de Bruxelles cuit",44.4,3.2,0.3,5.4,"Légumes",4.1,0.02],
+ navet:["Navet cru",25.6,0.9,0.1,4.4,"Légumes",3.7,0.17],
+ ratatouille:["Ratatouille cuisinée",57.1,1.2,3.2,5.0,"Légumes",3.9,0.94],
+ soupe_legumes:["Soupe de légumes",36.8,0.8,1.4,4.5,"Légumes",1.6,0.63],
+ pamplemousse:["Pamplemousse (pomélo)",33.5,0.8,0.1,6.5,"Fruits",6,0],
+ grenade:["Grenade",81.0,1.4,1.2,14.3,"Fruits",13.3,0.01],
+ kaki:["Kaki",66.0,0.9,0.3,14.3,"Fruits",13.9,0.01],
+ litchi:["Litchi",77.5,1.1,0.5,16.1,"Fruits",15.7,0.01],
+ mure:["Mûres",46.0,1.1,0.7,6.5,"Fruits",6.1,0.01],
+ groseille:["Groseilles",67.2,1.6,0.7,7.1,"Fruits",6.6,0.01],
+ cassis:["Cassis",70.2,1.4,0.4,9.7,"Fruits",9.7,0.0],
+ lardons:["Lardons fumés crus",272.0,16.7,22.6,0.4,"Viandes, poissons, œufs",0.4,2.63],
+ lardons_cuits:["Lardons fumés cuits",277.0,14.7,22.1,4.8,"Viandes, poissons, œufs",0.9,2.59],
+ bacon:["Filet de bacon",118.0,23.1,2.6,0.7,"Viandes, poissons, œufs",0.2,3.18],
+ saucisse_strasbourg:["Saucisse de Strasbourg",291.0,12.4,25.9,1.4,"Viandes, poissons, œufs",1.1,1.99],
+ merguez:["Merguez crue",301.0,13.8,26.8,1.2,"Viandes, poissons, œufs",1.2,2.01],
+ chipolata:["Chipolata crue",253.0,15.8,20.6,1.0,"Viandes, poissons, œufs",0.3,1.58],
+ veau_escalope:["Veau, escalope crue",114.0,20.5,3.3,0.6,"Viandes, poissons, œufs",0.0,0.1],
+ lapin:["Lapin, viande crue",188.0,20.4,11.6,0.6,"Viandes, poissons, œufs",0.0,0.14],
+ agneau:["Agneau, gigot cru",128.0,20.0,5.1,0.5,"Viandes, poissons, œufs",0,0.12],
+ magret:["Canard, magret grillé/poêlé",188.0,26.7,9.0,0.0,"Viandes, poissons, œufs",0.0,1.09],
+ pintade:["Pintade, viande crue",128.0,22.0,4.5,0.0,"Viandes, poissons, œufs",0.0,0.17],
+ bavette:["Bœuf, bavette crue",133.0,20.4,5.7,0.0,"Viandes, poissons, œufs",0.0,0.08],
+ boeuf_filet:["Bœuf, filet cru",132.0,21.6,5.0,0.2,"Viandes, poissons, œufs",0.5,0.15],
+ porc_cote:["Porc, côte crue",164.0,19.8,9.3,0.4,"Viandes, poissons, œufs",0.0,0.12],
+ rillettes:["Rillettes de porc",413.0,16.7,38.3,0.1,"Viandes, poissons, œufs",0.2,0.97],
+ saucisse_vegetale:["Saucisse végétale au tofu",228.0,14.6,16.3,5.7,"Légumineuses et protéines végétales",0.5,1.68],
+ moutarde:["Moutarde",151.0,6.9,11.2,4.3,"Sauces et condiments",1.7,6.3]
+};
+const MEALN={pdj:'Petit-déjeuner',dej:'Déjeuner',col:'Collation',din:'Dîner'};
+const MKEYS=['pdj','dej','col','din'];
+const I=(l,f,g)=>({l,f,g});
+const MENU=[
+ {d:'Lundi',m:{
+  pdj:[I('2 œufs','oeuf',120),I('70 g de pain complet','pain',70),I('150 g de skyr','skyr',150),I('1 kiwi','kiwi',75)],
+  dej:[I('120 g de poulet','poulet',120),I('70 g de quinoa sec','quinoa',70),I('250 g de courgettes et poivrons','legumes',250),I('10 g d\'huile d\'olive','huile',10),I('1 fruit','fruit',150)],
+  col:[I('150 g de skyr','skyr',150),I('1 pomme','pomme',150),I('10 g de noix','noix',10)],
+  din:[I('120 g de saumon','saumon',120),I('220 g de pommes de terre','pdt',220),I('200 g d\'épinards','epinards',200),I('5 g d\'huile d\'olive','huile',5),I('1 yaourt nature','yaourt',125)]}},
+ {d:'Mardi',m:{
+  pdj:[I('50 g de flocons d\'avoine','avoine',50),I('170 g de skyr','skyr',170),I('100 g de fruits rouges','fruits_rouges',100),I('10 g de graines de chia','chia',10)],
+  dej:[I('120 g de thon au naturel égoutté','thon',120),I('70 g de riz complet sec','riz_complet',70),I('Tomates, concombre et carottes','legumes_crus',200),I('10 g d\'huile d\'olive','huile',10)],
+  col:[I('1 banane','banane',110),I('100 g de fromage blanc','fromage_blanc',100),I('10 g d\'amandes','amandes',10)],
+  din:[I('120 g de dinde','dinde',120),I('200 g de patate douce','patate_douce',200),I('200 g de brocolis','brocolis',200),I('10 g d\'huile d\'olive','huile',10),I('1 yaourt nature','yaourt',125)]}},
+ {d:'Mercredi',m:{
+  pdj:[I('2 œufs','oeuf',120),I('70 g de pain complet','pain',70),I('30 g d\'avocat','avocat',30),I('1 orange','orange',150),I('1 yaourt nature','yaourt',125)],
+  dej:[I('130 g de dinde','dinde',130),I('65 g de sarrasin sec','sarrasin',65),I('250 g de légumes rôtis','legumes',250),I('10 g d\'huile d\'olive','huile',10)],
+  col:[I('150 g de skyr','skyr',150),I('1 fruit','fruit',150),I('10 g de chocolat noir','chocolat',10)],
+  din:[I('100 g de steak haché 5 %','steak',100),I('200 g de patate douce','patate_douce',200),I('200 g de brocolis','brocolis',200),I('5 g d\'huile d\'olive','huile',5),I('1 yaourt nature','yaourt',125)]}},
+ {d:'Jeudi',m:{
+  pdj:[I('50 g de flocons d\'avoine','avoine',50),I('200 g de fromage blanc','fromage_blanc',200),I('1 poire','poire',150),I('10 g d\'amandes','amandes',10)],
+  dej:[I('120 g de poulet','poulet',120),I('70 g de pâtes complètes sèches','pates',70),I('Sauce tomate','sauce_tomate',100),I('Épinards et champignons','legumes',150),I('10 g de parmesan','parmesan',10)],
+  col:[I('150 g de skyr','skyr',150),I('1 banane','banane',110)],
+  din:[I('150 g de cabillaud','cabillaud',150),I('60 g de semoule complète sèche','semoule',60),I('250 g de légumes','legumes',250),I('10 g d\'huile d\'olive','huile',10),I('1 yaourt nature','yaourt',125)]}},
+ {d:'Vendredi',m:{
+  pdj:[I('2 œufs','oeuf',120),I('70 g de pain complet','pain',70),I('1 fruit','fruit',150),I('125 g de yaourt nature','yaourt',125)],
+  dej:[I('100 g de sardines','sardines',100),I('200 g de pommes de terre','pdt',200),I('Salade et tomates','legumes_crus',150),I('40 g de pain complet','pain',40),I('5 g d\'huile d\'olive','huile',5)],
+  col:[I('150 g de skyr','skyr',150),I('1 fruit','fruit',150)],
+  din:[I('120 g de poulet','poulet',120),I('65 g de riz sec','riz',65),I('250 g de légumes sautés','legumes',250),I('10 g d\'huile d\'olive','huile',10),I('1 yaourt nature','yaourt',125)]}},
+ {d:'Samedi',m:{
+  pdj:[I('Pancakes : 50 g de flocons d\'avoine','avoine',50),I('1 œuf','oeuf',60),I('100 g de fromage blanc','fromage_blanc',100),I('½ banane','banane',55)],
+  dej:[I('Burger maison : 100 g de steak haché 5 %','steak',100),I('70 g de pain à burger','pain_burger',70),I('180 g de pommes de terre au four','pdt',180),I('Salade','legumes_crus',50),I('Sauce au yaourt','yaourt',50)],
+  col:[I('150 g de fromage blanc','fromage_blanc',150),I('1 pomme','pomme',150),I('10 g de noix','noix',10)],
+  din:[I('120 g de truite','truite',120),I('60 g de riz sec','riz',60),I('250 g de brocolis','brocolis',250),I('5 g d\'huile d\'olive','huile',5)]}},
+ {d:'Dimanche',m:{
+  pdj:[I('70 g de pain complet','pain',70),I('150 g de cottage cheese','cottage',150),I('1 œuf','oeuf',60),I('1 kiwi','kiwi',75)],
+  dej:[I('130 g de poulet rôti','poulet_cuit',130),I('65 g de boulgour sec','boulgour',65),I('250 g de carottes et courgettes','legumes',250),I('10 g d\'huile d\'olive','huile',10)],
+  col:[I('1 banane','banane',110),I('15 g d\'amandes','amandes',15),I('150 g de skyr','skyr',150)],
+  din:[I('Omelette de 2 œufs','oeuf',120),I('180 g de pommes de terre','pdt',180),I('200 g de champignons et épinards','legumes',200),I('30 g de pain complet','pain',30),I('1 yaourt nature','yaourt',125)]}}
+];
+const SNACKS=[
+ {n:'Skyr et petite banane',it:[['skyr',150],['banane',100]]},
+ {n:'Noix et chocolat noir',it:[['noix',15],['chocolat',15]]},
+ {n:'Avoine, fromage blanc et pomme',it:[['avoine',25],['fromage_blanc',100],['pomme',50]]},
+ {n:'Pain complet et beurre de cacahuète',it:[['pain',40],['beurre_cacahuete',10]]}
+];
+const SYMS=['Crampes','Ballonnements','Fatigue','Maux de tête','Seins tendus','Fringales','Humeur basse','Nausées'];
+const FLOW=['Aucun','Léger','Moyen','Abondant'];
+const CONV=[ /* [id, libellé, facteur min, facteur max] sec → cuit */
+ ['riz','Riz blanc ou basmati',2.5,3],['rizc','Riz complet',2.5,3],['pates','Pâtes (complètes ou non)',2.2,2.6],['quinoa','Quinoa',2.5,3],
+ ['boulgour','Boulgour',2.4,3],['semoule','Semoule, couscous',2.2,2.6],['sarrasin','Sarrasin décortiqué',2.4,3],
+ ['pdt','Pommes de terre (cru → bouilli)',0.9,1.05],['pds','Patate douce (cru → cuit)',0.85,1.05]];
+const REFS=[
+ ['Mifflin et al. (1990), équation de dépense énergétique de repos','https://doi.org/10.1093/ajcn/51.2.241'],
+ ['Jäger et al. (2017), protéines et exercice, ISSN','https://doi.org/10.1186/s12970-017-0177-8'],
+ ['McNulty et al. (2020), phase du cycle et performance','https://doi.org/10.1007/s40279-020-01319-3'],
+ ['Draper et al. (2021), rythmicité métabolique du cycle','https://doi.org/10.1038/s41598-021-94280-6'],
+ ['Thomas, Erdman, Burke (2016), nutrition et performance sportive','https://doi.org/10.1016/j.jand.2015.12.006'],
+ ['ANSES, repères alimentaires pour les adultes','https://www.anses.fr/'],['Table Ciqual 2025, composition nutritionnelle des aliments (Anses)','https://ciqual.anses.fr/']];
+
+/* ---------- Dates ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const dnum=s=>{const[a,b,c]=s.split('-').map(Number);return Date.UTC(a,b-1,c)/864e5};
+const dstr=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())};
+const addD=(s,n)=>dstr(dnum(s)+n);
+const todayS=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const wdayIdx=s=>(new Date(dnum(s)*864e5).getUTCDay()+6)%7;
+const fmtL=(s,o)=>new Date(dnum(s)*864e5).toLocaleDateString('fr-FR',Object.assign({timeZone:'UTC'},o));
+const longD=s=>fmtL(s,{weekday:'long',day:'numeric',month:'long'});
+const shortD=s=>fmtL(s,{day:'numeric',month:'short'});
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r0=n=>Math.round(n),r1=n=>Math.round(n*10)/10;
+const fr=n=>String(r1(n)).replace('.',',');
+
+/* ---------- État ---------- */
+const KEY='cycle-assiette-v1';
+const DEF=()=>({v:1,settings:{cycleLen:28,periodLen:5,kcal:1800,pMin:100,pMax:115,ttc:true},starts:[],days:{},shop:{},shopList:[],plen:{}});
+let S=DEF();
+const ui={wheelDay:null,addMeal:'pdj',addMsg:'',tab:'today',date:todayS(),calMonth:todayS().slice(0,7),modal:null,calc:{food:'riz',mode:'dry',g:70,dry:250,cooked:700,por:70},confirmReset:false,showCal:true};
+function load(){try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.v===1)return o}}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{self.claude?.hot?.snapshot(()=>({state:S}))}catch(e){}}
+function day(d){return S.days[d]||(S.days[d]={})}
+function peek(d){return S.days[d]||{}}
+
+/* ---------- Cycle ---------- */
+const sortedStarts=()=>[...new Set(S.starts)].sort();
+function effLen(){const st=sortedStarts(),iv=[];for(let i=1;i<st.length;i++){const x=dnum(st[i])-dnum(st[i-1]);if(x>=21&&x<=45)iv.push(x)}
+  const l=iv.slice(-3);return l.length?r0(l.reduce((a,b)=>a+b,0)/l.length):S.settings.cycleLen}
+const ttc=()=>S.settings.ttc!==false;
+function cycInfo(s){
+  const P=(s&&S.plen&&S.plen[s])||S.settings.periodLen;if(!s)return{P,Ov:null};
+  const st=sortedStarts(),nx=st[st.indexOf(s)+1],s0=dnum(s),end=nx?dnum(nx):s0+60;let Ov=null;
+  for(let k=s0;k<end&&k<=s0+60;k++){const dd=S.days[dstr(k)];if(dd&&dd.lh===2){const o=k-s0+2;if(o>=P+2)Ov=o;break}}
+  return{P,Ov}}
+function ovDay(L,P0,Ov0){const P=Math.min(P0,L-10);return Ov0||Math.max(L-14,P+3)}
+function phaseFromDay(dayN,L,P0,Ov0){const P=Math.min(P0==null?S.settings.periodLen:P0,L-10),O=ovDay(L,P,Ov0),a=Math.max(O-1,P+1),b=O+1;
+  return dayN<=P?'men':dayN<a?'fol':dayN<=b?'ovu':'lut'}
+function phaseOf(ds){
+  const st=sortedStarts();if(!st.length)return null;
+  const d=dnum(ds),T=dnum(todayS());let idx=-1;st.forEach((s,i)=>{if(dnum(s)<=d)idx=i});
+  let L=effLen(),dayN,proj=false,late=0,c=cycInfo(null),start=null;
+  if(idx===-1){const s0=dnum(st[0]),k=Math.ceil((s0-d)/L),s=s0-k*L;dayN=d-s+1;proj=true}
+  else{const s=dnum(st[idx]);c=cycInfo(st[idx]);start=st[idx];
+    if(st[idx+1]){L=dnum(st[idx+1])-s;dayN=d-s+1}
+    else{const diff=d-s,Lc=c.Ov?c.Ov+14:L;
+      if(diff<Lc){L=Lc;dayN=diff+1}
+      else if(d<=T){L=Lc;dayN=L;late=diff-L+1;proj=true}
+      else{dayN=(diff-Lc)%L+1;proj=true;c={P:c.P,Ov:null}}}}
+  return{day:dayN,len:L,ph:phaseFromDay(dayN,L,c.P,c.Ov),proj,late,P:Math.min(c.P,L-10),O:ovDay(L,c.P,c.Ov),Ov:c.Ov,start}
+}
+function fertOf(ds){const p=phaseOf(ds);if(!p||p.late)return null;const x=p.day-p.O;return x>=-5&&x<=1?(x>=-2&&x<=0?'peak':'fert'):null}
+function nextStart(){const st=sortedStarts();if(!st.length)return null;const l=st[st.length-1],c=cycInfo(l);return addD(l,c.Ov?c.Ov+14:effLen())}
+
+/* ---------- Nutrition ---------- */
+function mac(f,g){const x=FOODS[f];return{k:x[1]*g/100,p:x[2]*g/100,f:x[3]*g/100,c:x[4]*g/100,sg:x[6]*g/100,sl:x[7]*g/100}}
+function sumI(items){return items.reduce((a,i)=>{const m=mac(i.f,i.g);return{k:a.k+m.k,p:a.p+m.p,f:a.f+m.f,c:a.c+m.c,sg:a.sg+m.sg,sl:a.sl+m.sl}},{k:0,p:0,f:0,c:0,sg:0,sl:0})}
+const dayLog=ds=>peek(ds).log||[];
+function dayTotals(ds){const t={k:0,p:0,f:0,c:0,sg:0,sl:0},l=dayLog(ds);l.forEach(e=>{t.k+=e.k;t.p+=e.p;t.f+=e.f;t.c+=e.c;t.sg+=e.sg||0;t.sl+=e.sl||0});t.any=l.length>0;return t}
+function mkEntry(meal,fid,g){const m=mac(fid,g);return{id:'x'+(idc++),meal,n:FOODS[fid][0],fid,g,k:m.k,p:m.p,f:m.f,c:m.c,sg:m.sg,sl:m.sl}}
+const PORT={eau:250,the:200,the_vert:200,tisane:200,cafe_lait:150,lait_chocolate:200,kefir:150,biere_sans:330,boisson_energ:250,kombucha:250,creme_fraiche:30,creme_legere:30,emmental_rape:30,fromage_fondu:20,edam:20,reblochon:30,raclette:40,brie:30,roquefort:30,mimolette:30,cantal:30,chevre_frais:30,yaourt_fruits:125,yaourt_aromatise:125,skyr_aromatise:150,fromage_blanc_sucre:100,faisselle0:100,faisselle:100,riz_au_lait:125,creme_dessert:100,corn_flakes:30,corn_flakes_sucres:30,granola:40,granola_choco:40,cereales_pdj:40,galette_riz:10,galette_mais:10,cracker:15,cracker_complet:15,pain_grille:20,pain_campagne:50,pain_epices:30,crepe_nature:60,biscuit_sec:20,petit_beurre:20,pesto:20,sauce_soja:10,guacamole:50,tzatziki:50,balsamique:10,herbes:5,persil:5,basilic:5,cornichons:20,endive:100,chou_rouge:100,chou_blanc:100,celeri_rave:100,artichaut:150,chou_bruxelles:150,navet:100,ratatouille:200,soupe_legumes:300,pamplemousse:150,grenade:100,kaki:150,litchi:100,mure:100,groseille:100,cassis:100,lardons:40,lardons_cuits:40,bacon:30,saucisse_strasbourg:100,merguez:100,chipolata:100,veau_escalope:120,lapin:150,agneau:120,magret:150,pintade:150,bavette:120,boeuf_filet:120,porc_cote:150,rillettes:30,saucisse_vegetale:100,pain_nordique:40,amandes_emondees:15,noix_bresil:15,macadamia:15,noix_coco:15,raisin_sec:30,abricot_sec:30,pruneau:30,figue_seche:30,banane_sechee:30,cranberries:25,pomme_seche:30,fruits_secs:30,yaourt_bifidus_vanille:125,yaourt_bifidus:125,yaourt_pechalou:125,sardines_boite:100,pain_cereales_pre:40,croutons:20,croutons_ail:20,tomate_sechee:20,tomate_confite:30,crepe_whaou:32,cafe:120,oeuf_dur:55,omelette:120,jambon_dinde:40,jambon_blanc:45,jambon_sec:30,saumon_cuit:100,saumon_fume:50,poulet_cuisse:120,dinde_cuite:120,steak15:100,rumsteck:120,porc_filet:120,colin:150,merlu:150,maquereau:100,crevettes:100,surimi:60,moules:150,yaourt_grec:125,fromage_blanc0:150,petit_suisse:60,lait_demi:200,lait_ecreme:200,lait_entier:200,boisson_soja:200,boisson_amande:200,boisson_avoine:200,mozzarella:60,feta:40,emmental:30,comte:30,chevre:30,camembert:30,pain_cereales:40,pain_blanc:40,pain_mie_complet:30,biscotte:10,muesli:40,pates_blanches:70,epeautre:70,polenta:60,frites_four:150,tortilla:50,galette_sarrasin:80,lentilles:150,pois_chiches:150,haricots_rouges:150,haricots_blancs:150,tofu:100,tempeh:100,seitan:100,houmous:40,falafel:80,epinards_cuits:150,courgette:150,tomate:120,concombre:100,carotte:80,poivron:100,salade:50,mache:40,roquette:30,aubergine:150,haricots_verts:150,chou_fleur:150,poireau:100,radis:50,betterave:100,butternut:200,asperge:150,fenouil:100,oignon:50,mais_doux:80,petits_pois:100,clementine:70,fraise:150,framboise:100,myrtille:100,raisin:100,mangue:150,ananas:150,peche:150,abricot:60,pasteque:200,melon:200,cerise:100,prune:60,figue:50,datte:25,compote:100,huile_colza:10,huile_tournesol:10,beurre:10,creme:30,noisettes:15,cajou:15,cacahuetes:15,pecan:15,graines_courge:15,tahin:15,olives:30,mayonnaise:15,vinaigrette:15,lait_coco:50,jus_orange:200,jus_pomme:200,biere:250,vin_rouge:125,vin_blanc:125,soda:330,chocolat_chaud:200,chocolat_lait:15,miel:15,confiture:20,sucre:5,pate_tartiner:20,croissant:60,pain_chocolat:65,brioche:50,madeleine:25,cookie:30,gateau:80,glace:80,chips:30,barre_cereale:30,pizza:300,quiche:150,hamburger:200,sushi:150,wrap_poulet:200,sandwich:200,ketchup:15,moutarde:10,oeuf:60,pain:35,skyr:150,yaourt:125,banane:110,pomme:150,orange:150,poire:150,kiwi:75,fruit:150,avocat:50,noix:15,amandes:15,chocolat:15,huile:10,avoine:50,fromage_blanc:150,cottage:150,fruits_rouges:100,chia:10,parmesan:10,beurre_cacahuete:10,poulet:120,poulet_cuit:130,dinde:120,steak:100,saumon:120,truite:120,cabillaud:150,thon:120,sardines:100,pdt:200,patate_douce:200,quinoa:70,riz:65,riz_complet:70,pates:70,sarrasin:65,semoule:60,boulgour:65,legumes:200,legumes_crus:150,epinards:150,brocolis:200,champignons:100,sauce_tomate:100,pain_burger:70};
+const LIQ=new Set(['lait_demi','lait_ecreme','lait_entier','boisson_soja','boisson_amande','boisson_avoine','lait_coco']);
+const isLiq=f=>!!FOODS[f]&&(FOODS[f][5]==='Boissons'||LIQ.has(f));
+const qtyTxt=(f,g)=>isLiq(f)?`${r1(g/10)} cl`:`${r0(g)} g`;
+const PRESETS=[['oeuf','1 œuf'],['crepe_whaou','1 crêpe Whaou'],['pain','1 tranche de pain'],['skyr','1 pot de skyr'],['yaourt','1 yaourt'],['banane','1 banane'],['pomme','1 pomme'],['kiwi','1 kiwi'],['noix','Poignée de noix'],['amandes','Amandes'],['huile','1 càs d\'huile'],['avoine','Flocons d\'avoine'],['fromage_blanc','Fromage blanc']];
+function recents(){const out=[],seen={};Object.keys(S.days).sort().reverse().forEach(k=>(S.days[k].log||[]).slice().reverse().forEach(e=>{if(e.fid&&!seen[e.fid]&&out.length<8){seen[e.fid]=1;out.push([e.fid,e.g])}}));return out}
+const TG={f:[60,70],c:[190,210]};
+function remCells(t,add){const s=S.settings,x={k:t.k+(add?add.k:0),p:t.p+(add?add.p:0),f:t.f+(add?add.f:0),c:t.c+(add?add.c:0)};
+  const one=(lab,val,lo,hi,unit,tk)=>{const d=lo-val;const st=val>hi&&hi!==lo?`+${r0(val-hi)} ${unit} au-dessus`:d>0?`reste ${r0(d)} ${unit}`:'atteint';
+    return`<div><div class="small muted">${lab}</div><b class="num">${r0(val)}</b><span class="muted small num"> / ${tk}</span><div class="small num" style="color:${val>hi&&hi!==lo?'var(--bad)':d>0?'var(--ink2)':'var(--accent)'}">${st}</div>${bar(val,Math.max(hi,val),lo)}</div>`};
+  const rk=s.kcal-x.k;
+  return`<div><div class="small muted">Énergie</div><b class="num">${r0(x.k)}</b><span class="muted small num"> / ${s.kcal} kcal</span><div class="small num" style="color:${rk<0?'var(--bad)':'var(--ink2)'}">${rk>=0?'reste '+r0(rk)+' kcal':'+'+r0(-rk)+' kcal au-dessus'}</div>${bar(x.k,Math.max(s.kcal,x.k))}</div>`
+   +one('Protéines',x.p,s.pMin,s.pMax,'g',s.pMin+'–'+s.pMax+' g')+one('Lipides',x.f,TG.f[0],TG.f[1],'g','60–70 g')+one('Glucides',x.c,TG.c[0],TG.c[1],'g','190–210 g');
+}
+
+/* ---------- Rendu ---------- */
+const $app=document.getElementById('app');
+const ICONS={
+ today:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+ cycle:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+ menu:'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+ track:'<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+ ref:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'};
+const TABS=[['today','Aujourd\'hui'],['cycle','Cycle'],['menu','Menu'],['track','Suivi'],['ref','Repères']];
+function render(){
+  let v='';
+  if(ui.tab==='today')v=vToday();else if(ui.tab==='cycle')v=vCycle();else if(ui.tab==='menu')v=vMenu();else if(ui.tab==='track')v=vTrack();else v=vRef();
+  $app.innerHTML=`<header class="top"><div><h1>BLOOM</h1><small>Nutrition et cycle, en douceur</small></div><button class="iconbtn" data-a="settings" aria-label="Réglages et sauvegarde">Réglages</button></header>
+  <nav class="tabs" aria-label="Sections">${TABS.map(([k,n])=>`<button data-a="tab" data-v="${k}" ${ui.tab===k?'aria-current="true"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg><span>${n}</span></button>`).join('')}</nav>
+  <main class="view">${v}</main>${ui.modal?vModal():''}`;
+}
+function bar(val,max,min){const w=Math.min(100,val/max*100);return`<div class="bar"><i style="width:${w}%"></i>${min?`<b style="left:${min/max*100}%"></b>`:''}</div>`}
+
+function ttcCardF(ds,d,ph){
+  if(!ttc())return'';
+  const sel=(f,vals)=>`<div class="seg">${vals.map((l,i)=>`<button class="pill" data-a="rate" data-f="${f}" data-v="${i}" aria-pressed="${d[f]===i}">${l}</button>`).join('')}</div>`;
+  let st='',tips=[];
+  if(ph&&ph.late){st='<div class="warn"><b>Règles en retard.</b> Un test de grossesse avec les premières urines du matin est fiable à partir du jour du retard.</div>';tips=['Pas d\'alcool, caféine limitée à 200 mg par jour (environ 2 cafés), viandes et poissons bien cuits.','Si le test est positif, contacte ton médecin ou une sage-femme pour démarrer le suivi.']}
+  else if(ph&&ph.start){const x=ph.day-ph.O,est=ph.proj?' (estimé)':'';
+    if(d.lh===2)st=`<div class="warn"><b>Test d'ovulation positif.</b> L'ovulation arrive en général dans les 24 à 36 heures : c'est le bon moment pour un rapport.</div>`;
+    else if(x>=-2&&x<=0)st=`<div class="warn"><b>Pic de fertilité${est}.</b> Les 2 jours avant l'ovulation et le jour de l'ovulation sont les plus favorables.</div>`;
+    else if(x>=-5&&x<-2)st=`<div class="warn"><b>Fenêtre fertile${est}.</b> Une conception est possible. Fais ton test d'ovulation chaque jour, l'après-midi de préférence.</div>`;
+    else if(x===1)st=`<div class="warn">Fin de la fenêtre fertile${est}. L'ovulation a probablement eu lieu.</div>`;
+    else if(x<-5){const t0=addD(ds,(ph.O-4)-ph.day);st=`<div class="small muted">Hors fenêtre fertile. Début conseillé des tests d'ovulation : <b style="text-transform:capitalize">${esc(fmtL(t0,{weekday:'long',day:'numeric',month:'long'}))}</b>.</div>`}
+    else{const t1=addD(ds,ph.len+1-ph.day);st=`<div class="small muted">Environ ${x} jour${x>1?'s':''} après l'ovulation estimée${est}. Test de grossesse conseillé à partir du jour du retard des règles : <b>${esc(fmtL(t1,{day:'numeric',month:'long'}))}</b>.</div>`}
+    if(x>=-5&&x<=1)tips=['Rapports tous les 1 à 2 jours pendant la fenêtre fertile, surtout les 2 jours avant l\'ovulation.','Garde ton acide folique, bois régulièrement et reste à zéro alcool.'];
+    else if(x>1)tips=['Même en attendant le résultat : zéro alcool, caféine limitée à 200 mg par jour, viandes et poissons bien cuits, fromages au lait pasteurisé.','Une activité modérée et un sommeil régulier restent bénéfiques.'];
+    else tips=['Acide folique 400 µg par jour, deux portions de poisson par semaine dont un gras, légumes verts et légumineuses.','Garde une alimentation suffisante : un régime très restrictif peut perturber l\'ovulation.']}
+  return`<section class="card cyc"><div class="row between"><button class="iconbtn" data-a="dnav" data-v="-1" aria-label="Jour précédent">‹</button><div style="text-align:center"><h3>Projet bébé</h3><div style="text-transform:capitalize"><b>${esc(longD(ds))}</b></div>${ds!==todayS()?`<button class="iconbtn" data-a="dtoday" style="margin-top:6px">Revenir à aujourd'hui</button>`:'<span class="muted small">Aujourd\'hui</span>'}</div><button class="iconbtn" data-a="dnav" data-v="1" aria-label="Jour suivant">›</button></div>${st}
+  <div><div class="small muted" style="margin-bottom:6px">Test d'ovulation (LH)</div>${sel('lh',['Négatif','Ligne faible','Positif'])}</div>
+  <div><div class="small muted" style="margin-bottom:6px">Glaire cervicale</div>${sel('mucus',['Sèche','Collante','Crémeuse','Blanc d\'œuf'])}<div class="muted small" style="margin-top:4px">Glaire claire, filante, comme du blanc d'œuf : fertilité maximale.</div></div>
+  <div><div class="small muted" style="margin-bottom:6px">Ce jour-là</div><div class="seg"><button class="pill" data-a="tog" data-f="sex" aria-pressed="${!!d.sex}">Rapport</button><button class="pill" data-a="tog" data-f="folic" aria-pressed="${!!d.folic}">Acide folique pris</button></div></div>
+  <div><div class="small muted" style="margin-bottom:6px">Test de grossesse</div>${sel('preg',['Négatif','Positif'])}</div>
+  ${tips.length?`<details><summary>Conseils du moment</summary><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul></details>`:''}
+  <p class="note" style="margin:0">Une grossesse se confirme par un test puis par un professionnel de santé.</p></section>`}
+function vToday(){
+  const ds=ui.date,T=todayS(),d=peek(ds),ph=phaseOf(ds),tot=dayTotals(ds),set=S.settings;
+  const isStart=S.starts.includes(ds);
+  let phCard='';
+  if(!ph){phCard=`<div class="card"><h2>Commence par ton cycle</h2><p class="muted" style="margin:0">Indique le premier jour de tes dernières règles pour afficher ta phase du jour et les adaptations de repas. Tu pourras corriger ensuite.</p>
+   <div class="row"><label class="f">Premier jour des dernières règles<input type="date" id="ob-date" max="${T}" value="${addD(T,-14)}"></label><label class="f">Durée du cycle (jours)<input type="number" id="ob-len" min="21" max="45" value="${set.cycleLen}" style="width:100px"></label></div>
+   <div class="row"><button class="btn" data-a="onboard">Enregistrer</button></div></div>`}
+  else{const info=PHASE_INFO[ph.ph];
+   phCard=`<section class="phase-card" style="--pc:${PH[ph.ph].c}"><div class="row between"><h2>Phase ${PH[ph.ph].n.toLowerCase()}</h2><span class="num muted">Jour ${ph.day} sur ${ph.len}${ph.proj&&!ph.late?' · estimé':''}</span></div>
+   ${ph.late?`<div class="warn">Règles attendues depuis ${ph.late} jour${ph.late>1?'s':''}. Note leur premier jour dès qu'elles arrivent.</div>`:''}
+   <p style="margin:0">${info.lead}</p>
+   <details><summary>Adaptations conseillées</summary><ul>${info.tips.map(t=>`<li>${t}</li>`).join('')}</ul><p class="muted small" style="margin:8px 0 0">${SCIENCE}</p></details></section>`}
+  const dateNav=`<div class="row between"><button class="iconbtn" data-a="dnav" data-v="-1" aria-label="Jour précédent">‹</button><div style="text-align:center"><h2 style="text-transform:capitalize">${esc(longD(ds))}</h2>${ds!==T?`<button class="iconbtn" data-a="dtoday" style="margin-top:6px">Revenir à aujourd'hui</button>`:'<span class="muted small">Aujourd\'hui</span>'}</div><button class="iconbtn" data-a="dnav" data-v="1" aria-label="Jour suivant">›</button></div>`;
+  const periodBtn=ph||S.starts.length?`<div class="row">${isStart?`<button class="btn danger" data-a="unstart">Retirer ce début de règles</button>`:`<button class="btn ghost" data-a="start">Les règles ont commencé ce jour</button>`}</div>`:'';
+  const plBtns=ph&&ph.start&&!ph.proj&&ph.day<=ph.P+4?`<div class="row">${ph.day<ph.P?'<button class="btn ghost" data-a="pend">Dernier jour de règles aujourd\'hui</button>':''}${ph.day===ph.P?'<button class="btn ghost" data-a="pnext">Elles continuent demain</button>':''}${ph.day>ph.P?'<button class="btn ghost" data-a="pend">Règles encore présentes aujourd\'hui</button>':''}</div>`:'';
+  const energy=`<section class="card nutri"><div class="row between"><h3>Restant à manger</h3><span class="muted small">calcul en direct, estimations</span></div>
+   <div class="macros4">${remCells(tot)}</div></section>`;
+  const sugarTick=r0(set.kcal*0.10/4);
+  const gauge=(lab,val,lim,tick,txt)=>{const col=val>lim?'var(--color-raspberry)':val>=lim*0.8?'var(--color-terracotta)':'var(--color-olive)',rest=lim-val;
+    return`<div><div class="row between"><b>${lab}</b><span class="num small"><b>${fr(val)} g</b> <span class="muted">sur ${lim} g</span></span></div>
+    <div class="bar" style="margin:6px 0 4px"><i style="width:${Math.min(100,val/lim*100)}%;background:${col}"></i>${tick?`<b style="left:${tick/lim*100}%;opacity:.45"></b>`:''}</div>
+    <div class="small num" style="color:${val>lim?'var(--bad)':'var(--ink2)'}">${val>lim?'+'+fr(val-lim)+' g au-dessus du repère':'reste '+fr(rest)+' g'}</div><div class="muted small">${txt}</div></div>`};
+  const sugarSalt=`<section class="card nutri"><h3>Sucres et sel</h3>
+   ${gauge('Sucres totaux',tot.sg,100,sugarTick,`Repère ANSES : 100 g par jour hors lactose. Trait pâle : ${sugarTick} g, soit 10 % de l'énergie, repère de l'OMS pour les sucres libres seulement. Ici les sucres des fruits et du lait sont comptés aussi.`)}
+   ${gauge('Sel',tot.sl,5,0,'Repère OMS : moins de 5 g par jour. Le sel ajouté à la cuisson ou à table n\'est pas compté.')}</section>`;
+  const log=dayLog(ds);
+  const entry=e=>`<li><span style="min-width:0"><b>${esc(e.n)}</b><br><span class="muted small num">${r0(e.k)} kcal · P ${r0(e.p)} · L ${r0(e.f)} · G ${r0(e.c)} · sucres ${r1(e.sg||0)} · sel ${(e.sl||0).toFixed(2).replace('.',',')} g</span></span>
+    <span class="row" style="flex-wrap:nowrap;gap:6px">${e.fid?`<input type="number" min="0.1" step="any" inputmode="decimal" data-f="logg" data-id="${e.id}" data-m="${isLiq(e.fid)?10:1}" value="${isLiq(e.fid)?r1(e.g/10):r0(e.g)}" style="width:76px" aria-label="Quantité de ${esc(e.n)} en ${isLiq(e.fid)?'centilitres':'grammes'}"><span class="muted small">${isLiq(e.fid)?'cl':'g'}</span>`:''}<button class="iconbtn" data-a="delentry" data-v="${e.id}" aria-label="Retirer ${esc(e.n)}">Retirer</button></span></li>`;
+  const meals=`<section class="card nutri"><h3>Ce que j'ai mangé</h3>
+   ${MKEYS.map(k=>{const es=log.filter(e=>e.meal===k),m=es.reduce((a,e)=>({k:a.k+e.k,p:a.p+e.p}),{k:0,p:0});
+    return`<div class="meal"><div class="row between"><h3>${MEALN[k]}<small class="num">${r0(m.k)} kcal · ${r0(m.p)} g prot.</small></h3><button class="btn ghost" data-a="addopen" data-v="${k}">Ajouter</button></div>${es.length?`<ul class="list">${es.map(entry).join('')}</ul>`:'<p class="muted small" style="margin:0">Rien d\'ajouté.</p>'}</div>`}).join('')}
+   ${ph&&ph.ph==='lut'?`<div class="warn"><b>Phase lutéale :</b> si tu as vraiment faim, une collation de 100 à 200 kcal est prévue par le plan.<div class="seg" style="margin-top:8px">${SNACKS.map((s,i)=>`<button class="pill" data-a="snack" data-v="${i}">+ ${s.n}</button>`).join('')}</div></div>`:''}</section>`;
+  const extras='';
+  const scale=(f,lab,lo,hi)=>`<div><div class="small muted" style="margin-bottom:4px">${lab}</div><div class="scale">${[1,2,3,4,5].map(n=>`<button data-a="rate" data-f="${f}" data-v="${n}" aria-pressed="${d[f]===n}" aria-label="${lab} ${n} sur 5">${n}</button>`).join('')}</div><div class="muted small" style="margin-top:2px">1 = ${lo} · 5 = ${hi}</div></div>`;
+  const bilan=`<section class="card"><h3>Bilan du jour</h3>
+   <div class="grid2"><label class="f">Poids du matin en kg (facultatif)<input type="number" step="0.1" min="30" max="250" inputmode="decimal" data-f="weight" value="${d.weight??''}"></label>
+   <label class="f">Tour de taille en cm (facultatif)<input type="number" step="0.5" min="40" max="200" inputmode="decimal" data-f="waist" value="${d.waist??''}"></label></div>
+   <div class="grid2">${scale('energy','Énergie','vide','pleine forme')}${scale('hunger','Faim','pas de faim','très forte')}${scale('sleep','Sommeil','mauvais','très bon')}</div>
+   <div><div class="small muted" style="margin-bottom:6px">Flux des règles</div><div class="seg">${FLOW.map((f,i)=>`<button class="pill" data-a="flow" data-v="${i}" aria-pressed="${d.flow===i}">${f}</button>`).join('')}</div></div>
+   <div><div class="small muted" style="margin-bottom:6px">Symptômes</div><div class="seg">${SYMS.map(s=>`<button class="pill" data-a="sym" data-v="${s}" aria-pressed="${(d.syms||[]).includes(s)}">${s}</button>`).join('')}</div></div>
+   <div class="row between"><div class="row"><span class="small muted">Eau</span><button class="iconbtn" data-a="water" data-v="-1" aria-label="Un verre de moins">−</button><b class="num">${d.water||0} verre${(d.water||0)>1?'s':''}</b><button class="iconbtn" data-a="water" data-v="1" aria-label="Un verre de plus">+</button></div>
+   <button class="pill" data-a="sport" aria-pressed="${!!d.sport}">Séance de sport</button></div>
+   ${d.sport?`<label class="f">Type de séance et ressenti<input type="text" data-f="sportType" value="${esc(d.sportType||'')}" placeholder="Renfo haut du corps, 45 min"></label>`:''}
+   <label class="f">Note<textarea data-f="note" placeholder="Fringales, digestion, repas décalé...">${esc(d.note||'')}</textarea></label></section>`;
+  return dateNav+phCard+periodBtn+plBtns+energy+sugarSalt+meals+bilan;
+}
+
+const wheelL=()=>{const p=phaseOf(todayS());return p?p.len:S.settings.cycleLen};
+const wheelP=()=>{const p=phaseOf(todayS());return p?[p.P,p.Ov]:[null,null]};
+const wheelSel=()=>{const L=wheelL(),p=phaseOf(todayS());return Math.min(L,Math.max(1,ui.wheelDay||(p?p.day:1)))};
+function wheelSVG(sel){
+  const ph=phaseOf(todayS());const L=wheelL();const cx=150,cy=150,R=118,r=84;let paths='';
+  for(let i=1;i<=L;i++){const a0=(i-1)/L*2*Math.PI-Math.PI/2+.012,a1=i/L*2*Math.PI-Math.PI/2-.012;
+    const p=(R_,a)=>`${(cx+R_*Math.cos(a)).toFixed(1)} ${(cy+R_*Math.sin(a)).toFixed(1)}`;
+    const col=PH[phaseFromDay(i,L,...wheelP())].c;
+    paths+=`<path d="M${p(R,a0)} A${R} ${R} 0 0 1 ${p(R,a1)} L${p(r,a1)} A${r} ${r} 0 0 0 ${p(r,a0)}Z" style="fill:${col};stroke:var(--surface);stroke-width:1;opacity:${i===sel?1:.8}"/>`}
+  const pt=(d,rr)=>{const a=(d-.5)/L*2*Math.PI-Math.PI/2;return[(cx+rr*Math.cos(a)).toFixed(1),(cy+rr*Math.sin(a)).toFixed(1)]};
+  let mark='';
+  if(ph&&ttc()){for(let i=1;i<=L;i++){const x=i-ph.O;if(x>=-5&&x<=1){const[fx,fy]=pt(i,R+5);mark+=`<circle cx="${fx}" cy="${fy}" r="${x>=-2&&x<=0?3.4:2.4}" style="fill:var(--color-olive)"/>`}}}
+  if(ph&&ph.day!==sel){const[x,y]=pt(ph.day,R+14);mark+=`<circle cx="${x}" cy="${y}" r="5" style="fill:var(--ink2)"/>`}
+  {const[x,y]=pt(sel,R+14);mark+=`<circle cx="${x}" cy="${y}" r="9" style="fill:var(--ink);stroke:var(--bg);stroke-width:3"/>`;const[x2,y2]=pt(sel,R);mark+=`<circle cx="${x2}" cy="${y2}" r="5" style="fill:var(--bg)"/>`}
+  const k=phaseFromDay(sel,L,...wheelP());
+  const mid=`<text x="150" y="140" text-anchor="middle" style="font-family:var(--font-d);font-size:46px;font-weight:700;fill:var(--ink)">${sel}</text><text x="150" y="164" text-anchor="middle" style="font-size:13px;fill:var(--ink2)">jour sur ${L}</text><text x="150" y="186" text-anchor="middle" style="font-size:14px;font-weight:700;fill:var(--ink)">${PH[k].n}</text>${ph&&ph.day!==sel?`<text x="150" y="206" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">aujourd'hui : jour ${ph.day}</text>`:''}`;
+  return`<svg viewBox="0 0 300 300" role="img" aria-label="Roue du cycle, jour ${sel} sur ${L}">${paths}${mark}${mid}</svg>`;
+}
+function wheelInfo(sel){
+  const L=wheelL(),k=phaseFromDay(sel,L,...wheelP()),st=sortedStarts(),T=todayS(),ph=phaseOf(T),info=PHASE_INFO[k];let dateTxt='',ds=null;
+  if(st.length){ds=addD(st[st.length-1],sel-1);const diff=dnum(ds)-dnum(T);dateTxt=`<span style="text-transform:capitalize">${esc(longD(ds))}</span> · ${diff===0?"aujourd'hui":diff>0?`dans ${diff} jour${diff>1?'s':''}`:`il y a ${-diff} jour${-diff>1?'s':''}`}`}
+  return`<section class="phase-card" style="--pc:${PH[k].c}"><div class="row between"><h3>Jour ${sel} · ${PH[k].n.toLowerCase()}</h3><span class="muted small">${dateTxt}</span></div>
+   <p style="margin:0">${info.lead}</p>${ttc()&&ph?(()=>{const x=sel-ph.O;return x>=-2&&x<=0?'<div class="warn"><b>Pic de fertilité</b> : les 2 jours avant l\'ovulation et le jour de l\'ovulation sont les plus favorables.</div>':x>=-5&&x<-2?'<div class="warn"><b>Fenêtre fertile</b> : une conception est possible ces jours-là.</div>':x===1?'<div class="warn">Fin de la fenêtre fertile : l\'ovule vit environ 12 à 24 heures.</div>':''})():''}<ul>${info.tips.map(t=>`<li>${t}</li>`).join('')}</ul>
+   <div class="row">${ph&&ph.day!==sel?`<button class="btn ghost" data-a="wheel-today">Revenir à aujourd'hui</button>`:''}${ds&&dnum(ds)<=dnum(T)+7?`<button class="btn ghost" data-a="wheel-open" data-v="${ds}">Ouvrir ce jour</button>`:''}${ph&&ph.day!==sel?`<button class="btn" data-a="wheel-set" data-v="${sel}">Je suis au jour ${sel} aujourd'hui</button>`:''}</div></section>`;
+}
+function vCycle(){
+  const st=sortedStarts(),L0=effLen(),T=todayS(),ph=phaseOf(T),ns=nextStart(),L=ph?ph.len:L0,P=ph?ph.P:Math.min(S.settings.periodLen,L-10),O=ph?ph.O:Math.max(L-14,P+3),a=Math.max(O-1,P+1),b=O+1;
+  const ranges={men:`Jours 1 à ${P}`,fol:`Jours ${P+1} à ${a-1}`,ovu:`Jours ${a} à ${b}`,lut:`Jours ${b+1} à ${L}`};
+  const wheel=`<section class="card cyc"><div class="wheel" id="wheel" tabindex="0" role="slider" aria-label="Jour du cycle" aria-valuemin="1" aria-valuemax="${wheelL()}" aria-valuenow="${wheelSel()}">${wheelSVG(wheelSel())}</div><p class="muted small" style="margin:0;text-align:center">Fais glisser sur la roue, ou touche un jour, pour voir chaque phase. Flèches du clavier possibles.</p><div id="wheel-info">${wheelInfo(wheelSel())}</div>
+   ${ns?`<div class="row between"><div><div class="small muted">Prochaines règles estimées</div><b style="text-transform:capitalize">${esc(longD(ns))}</b></div><div style="text-align:right"><div class="small muted">Dans</div><b class="num">${dnum(ns)-dnum(T)} jours</b></div></div>`:'<p class="muted" style="margin:0">Enregistre le premier jour de tes dernières règles pour voir ta phase et la prévision.</p>'}
+   ${ttc()&&ph&&ph.start?`<div class="warn" style="background:color-mix(in srgb,var(--color-olive) 30%,#fff);border-left-color:var(--color-olive)"><b>Projet bébé</b><div class="small">Ovulation ${ph.Ov?'repérée par ton test':'estimée'} : <b style="text-transform:capitalize">${esc(fmtL(addD(ph.start,ph.O-1),{weekday:'long',day:'numeric',month:'long'}))}</b> (jour ${ph.O}).<br>Fenêtre fertile : du <b>${esc(fmtL(addD(ph.start,ph.O-6),{day:'numeric',month:'long'}))}</b> au <b>${esc(fmtL(addD(ph.start,ph.O),{day:'numeric',month:'long'}))}</b>. Les points verts autour de la roue la montrent.</div></div>`:''}
+   <div class="legend">${Object.keys(PH).map(k=>`<div style="--c:${PH[k].c}"><b>${PH[k].n}</b><div class="muted small num">${ranges[k]}</div></div>`).join('')}</div>
+   <p class="note" style="margin:0">Les phases sont des repères calculés (ovulation estimée ${14} jours avant les règles). ${ttc()?'Pour viser une grossesse, les tests d\'ovulation sont plus fiables que le calcul. Ne te sers jamais de ces repères comme contraception.':'Ce n\'est ni un moyen de contraception ni un outil de fertilité.'}</p></section>`;
+  const [y,m]=ui.calMonth.split('-').map(Number);const first=`${y}-${pad(m)}-01`,off=wdayIdx(first),dim=new Date(Date.UTC(y,m,0)).getUTCDate();
+  let cells=['L','M','M','J','V','S','D'].map(x=>`<div class="h">${x}</div>`).join('');
+  for(let i=0;i<off;i++)cells+='<div></div>';
+  for(let n=1;n<=dim;n++){const ds=`${y}-${pad(m)}-${pad(n)}`,p=phaseOf(ds),dd=peek(ds),has=(dd.log||[]).length||dd.weight||dd.energy||dd.lh!=null||dd.mucus!=null||dd.sex;
+    cells+=`<button data-a="calday" data-v="${ds}" class="${p&&p.proj?'proj':''} ${ttc()&&fertOf(ds)?'fert '+fertOf(ds):''} ${ds===T?'today':''} ${ds===ui.date?'sel':''} ${S.starts.includes(ds)?'start':''} ${has?'hasdata':''}" style="${p?`--c:${PH[p.ph].c}`:''}" aria-label="${esc(longD(ds))}${p?', phase '+PH[p.ph].n.toLowerCase():''}">${n}</button>`}
+  const cal=`<section class="card cyc"><div class="row between"><button class="iconbtn" data-a="calm" data-v="-1" aria-label="Mois précédent">‹</button><h3 style="text-transform:capitalize">${esc(fmtL(first,{month:'long',year:'numeric'}))}</h3><button class="iconbtn" data-a="calm" data-v="1" aria-label="Mois suivant">›</button></div>
+   <div class="cal">${cells}</div><p class="muted small" style="margin:0">Couleur franche : cycle enregistré. Couleur pâle : estimation. Point rose : premier jour des règles. Trait gris : jour avec des données.${ttc()?' Contour vert : fenêtre fertile estimée, plus épais au moment du pic.':''} Touche un jour pour le renseigner.</p></section>`;
+  const hist=`<section class="card cyc"><h3>Début des règles</h3>
+   <div class="row"><label class="f">Ajouter une date<input type="date" id="st-date" max="${T}" value="${T}"></label><button class="btn" data-a="addstart" style="align-self:flex-end">Ajouter</button></div>
+   ${st.length?`<ul class="list">${st.slice().reverse().map((s,i,arr)=>{const nx=arr[i-1];const len=nx?dnum(nx)-dnum(s):null;return`<li><span style="text-transform:capitalize">${esc(fmtL(s,{weekday:'short',day:'numeric',month:'long',year:'numeric'}))}${len?`<span class="muted small num"> · cycle de ${len} jours</span>`:''}</span><label class="row" style="gap:4px;flex-wrap:nowrap"><span class="muted small">règles</span><input type="number" min="2" max="10" inputmode="numeric" data-f="plen" data-id="${s}" value="${(S.plen&&S.plen[s])||S.settings.periodLen}" style="width:62px" aria-label="Durée des règles de ce cycle en jours"><span class="muted small">j</span></label><button class="iconbtn" data-a="delstart" data-v="${s}" aria-label="Supprimer le ${esc(shortD(s))}">Retirer</button></li>`}).join('')}</ul>
+   <p class="muted small" style="margin:0">Durée de cycle utilisée : <b class="num">${L0} jours</b>${st.length>=3?' (moyenne des derniers cycles)':' (réglage, affiné après 2 cycles complets)'}.</p>`:'<p class="muted small" style="margin:0">Aucune date enregistrée.</p>'}
+   <p class="note" style="margin:0">Cycle très irrégulier, règles très abondantes, douleurs importantes ou cycle qui se dérègle : demande l'avis d'un professionnel de santé.</p></section>`;
+  return wheel+ttcCardF(ui.date,peek(ui.date),phaseOf(ui.date))+cal+hist;
+}
+
+function vMenu(){
+  const T=todayS(),ti=wdayIdx(T);
+  const days=MENU.map((m,i)=>{const t=sumI(MKEYS.flatMap(k=>m.m[k]));
+    return`<details ${i===ti?'open':''} class="card nutri"><summary>${m.d}${i===ti?' · aujourd\'hui':''} <span class="muted small num" style="font-weight:400">· ${r0(t.k)} kcal · ${r0(t.p)} g prot.</span></summary>
+    ${MKEYS.map(k=>{const x=sumI(m.m[k]);return`<div style="margin-top:10px"><b>${MEALN[k]}</b> <span class="muted small num">${r0(x.k)} kcal</span><ul class="muted" style="margin:4px 0 0;padding-left:18px">${m.m[k].map(i=>`<li>${esc(i.l)}</li>`).join('')}</ul></div>`}).join('')}</details>`}).join('');
+  S.shopList=S.shopList||[];
+  const shop=`<section class="card nutri"><h2>Ma liste de courses</h2><p class="muted small" style="margin:0">Ajoute ce dont tu as besoin, coche ce qui est dans le panier.</p>
+   <div class="row" style="flex-wrap:nowrap"><input type="text" id="shop-new" placeholder="Ex. : courgettes, 6 œufs…" maxlength="80" aria-label="Nouvel article" style="flex:1"><button class="btn" data-a="shopadd">Ajouter</button></div>
+   ${S.shopList.length?`<ul class="list">${S.shopList.map(x=>`<li><label class="check ${x.on?'on':''}" style="flex:1"><input type="checkbox" data-f="shopi" data-id="${x.id}" ${x.on?'checked':''}><span>${esc(x.t)}</span></label><button class="iconbtn" data-a="shopdel" data-v="${x.id}" aria-label="Retirer ${esc(x.t)}">Retirer</button></li>`).join('')}</ul>`:'<p class="muted small" style="margin:0">La liste est vide.</p>'}
+   ${S.shopList.length?'<div class="row"><button class="btn ghost" data-a="shopreset">Tout décocher</button><button class="btn ghost" data-a="shopclear">Vider la liste</button></div>':''}</section>`;
+  return`<section class="card"><h2>Menu sur 7 jours</h2><p class="muted" style="margin:0">Féculents en poids sec ou cru, viandes et poissons en poids cru net. Les calories sont des estimations : elles varient selon les marques, les sauces et la cuisson. C'est une source d'idées : dans Aujourd'hui, ajoute tes aliments à la main, ou copie un repas du menu depuis la fenêtre d'ajout.</p></section>${days}${shop}`;
+}
+
+/* ---- Suivi ---- */
+function chartWeight(){
+  const ds=Object.keys(S.days).filter(k=>S.days[k].weight).sort().slice(-90);
+  if(ds.length<2)return'<p class="muted" style="margin:0">Il faut au moins deux pesées pour tracer une courbe. Le poids reste facultatif : tu peux suivre l\'énergie, la faim et les performances à la place.</p>';
+  const pts=ds.map(k=>({k,x:dnum(k),y:S.days[k].weight}));
+  const x0=pts[0].x,x1=pts[pts.length-1].x,ys=pts.map(p=>p.y),lo=Math.floor(Math.min(...ys)-.5),hi=Math.ceil(Math.max(...ys)+.5);
+  const W=640,H=230,pl=40,pr=12,pt=12,pb=26,X=x=>pl+(x1===x0?0:(x-x0)/(x1-x0))*(W-pl-pr),Y=y=>pt+(1-(y-lo)/(hi-lo))*(H-pt-pb);
+  let bands='';const st=sortedStarts();
+  for(let n=x0;n<=x1;n++){const p=phaseOf(dstr(n));if(p)bands+=`<rect x="${X(n).toFixed(1)}" y="${pt}" width="${Math.max(1,(W-pl-pr)/Math.max(1,x1-x0)+.5).toFixed(1)}" height="${H-pt-pb}" style="fill:${PH[p.ph].c};opacity:.6"/>`}
+  const avg=pts.map(p=>{const w=pts.filter(q=>q.x<=p.x&&q.x>p.x-7);return{x:p.x,y:w.reduce((a,b)=>a+b.y,0)/w.length}});
+  const grid=[0,1,2,3].map(i=>{const v=lo+(hi-lo)*i/3;return`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end">${fr(v)}</text>`}).join('');
+  return`<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Courbe de poids">${bands}${grid}
+   <polyline points="${avg.map(p=>X(p.x).toFixed(1)+','+Y(p.y).toFixed(1)).join(' ')}" style="fill:none;stroke:var(--accent);stroke-width:2.5"/>
+   ${pts.map(p=>{const ph=phaseOf(p.k);return`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="4" style="fill:${ph?PH[ph.ph].c:'var(--ink2)'};stroke:var(--ink2);stroke-width:1"/>`}).join('')}
+   <text x="${pl}" y="${H-6}">${esc(shortD(pts[0].k))}</text><text x="${W-pr}" y="${H-6}" text-anchor="end">${esc(shortD(pts[pts.length-1].k))}</text></svg></div>
+   <p class="muted small" style="margin:0">Points : pesées, colorées par phase. Trait : moyenne glissante sur 7 jours. Fond : phases du cycle.</p>`;
+}
+function chartKcal(){
+  const T=dnum(todayS()),rows=[];for(let i=13;i>=0;i--){const k=dstr(T-i),t=dayTotals(k);rows.push({k,t})}
+  if(!rows.some(r=>r.t.any))return'<p class="muted" style="margin:0">Marque des repas comme mangés dans Aujourd\'hui pour voir l\'énergie des 14 derniers jours.</p>';
+  const W=640,H=200,pl=40,pr=8,pt=10,pb=24,max=Math.max(S.settings.kcal*1.25,...rows.map(r=>r.t.k)),Y=v=>pt+(1-v/max)*(H-pt-pb),bw=(W-pl-pr)/14;
+  return`<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Énergie par jour">
+   ${[0,.5,1].map(f=>{const v=max*f;return`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end">${r0(v)}</text>`}).join('')}
+   ${rows.map((r,i)=>{const p=phaseOf(r.k),x=pl+i*bw+4;return`<rect x="${x.toFixed(1)}" y="${Y(r.t.k).toFixed(1)}" width="${(bw-8).toFixed(1)}" height="${(H-pb-Y(r.t.k)).toFixed(1)}" rx="3" style="fill:${p?PH[p.ph].c:'var(--ink2)'};stroke:var(--ink2);stroke-width:.7;opacity:${r.t.any?1:.2}"/><text x="${(x+(bw-8)/2).toFixed(1)}" y="${H-8}" text-anchor="middle">${r.k.slice(8)}</text>`}).join('')}
+   <line x1="${pl}" x2="${W-pr}" y1="${Y(S.settings.kcal)}" y2="${Y(S.settings.kcal)}" style="stroke:var(--ink);stroke-dasharray:5 4"/><text x="${W-pr}" y="${Y(S.settings.kcal)-5}" text-anchor="end" style="fill:var(--ink)">cible ${S.settings.kcal}</text></svg></div>`;
+}
+function weeklyTable(){
+  const ds=Object.keys(S.days).filter(k=>S.days[k].weight).sort();if(!ds.length)return'';
+  const wk={};ds.forEach(k=>{const w=addD(k,-wdayIdx(k));(wk[w]=wk[w]||[]).push(S.days[k].weight)});
+  const keys=Object.keys(wk).sort();
+  return`<div class="tw"><table><thead><tr><th>Semaine du</th><th>Moyenne</th><th>Écart</th><th>Pesées</th></tr></thead><tbody>${keys.slice(-8).reverse().map(k=>{const a=wk[k].reduce((x,y)=>x+y,0)/wk[k].length,pi=keys.indexOf(k)-1,prev=pi>=0?wk[keys[pi]].reduce((x,y)=>x+y,0)/wk[keys[pi]].length:null;
+   return`<tr><td>${esc(shortD(k))}</td><td class="num">${fr(a)} kg</td><td class="num">${prev==null?'–':(a-prev>0?'+':'')+fr(a-prev)+' kg'}</td><td class="num">${wk[k].length}</td></tr>`}).join('')}</tbody></table></div>
+   <p class="muted small" style="margin:0">Repère du plan : 0,2 à 0,4 kg de baisse par semaine, sans linéarité. Compare les moyennes, pas les pesées isolées. Une hausse avant les règles vient souvent de l'eau.</p>`;
+}
+function phaseStats(){
+  const acc={};Object.keys(PH).forEach(k=>acc[k]={n:0,h:[],e:[],s:[],k:[]});
+  Object.keys(S.days).forEach(ds=>{const p=phaseOf(ds);if(!p)return;const d=S.days[ds],a=acc[p.ph];a.n++;if(d.hunger)a.h.push(d.hunger);if(d.energy)a.e.push(d.energy);if(d.sleep)a.s.push(d.sleep);const t=dayTotals(ds);if(t.any&&t.k>300)a.k.push(t.k)});
+  const av=l=>l.length?fr(l.reduce((x,y)=>x+y,0)/l.length):'–';
+  if(!Object.values(acc).some(a=>a.h.length||a.e.length||a.k.length))return'<p class="muted" style="margin:0">Renseigne l\'énergie, la faim et tes repas pendant quelques jours : tu verras ici comment ils varient selon la phase.</p>';
+  return`<div class="tw"><table><thead><tr><th>Phase</th><th>Jours</th><th>Faim /5</th><th>Énergie /5</th><th>Sommeil /5</th><th>kcal notées</th></tr></thead><tbody>${Object.keys(PH).map(k=>{const a=acc[k];return`<tr><td><span class="dot" style="background:${PH[k].c}"></span> ${PH[k].n}</td><td class="num">${a.n}</td><td class="num">${av(a.h)}</td><td class="num">${av(a.e)}</td><td class="num">${av(a.s)}</td><td class="num">${a.k.length?r0(a.k.reduce((x,y)=>x+y,0)/a.k.length):'–'}</td></tr>`}).join('')}</tbody></table></div>
+   <p class="muted small" style="margin:0">Moyennes de tes propres données. Elles servent à repérer tes habitudes, pas à poser un diagnostic.</p>`;
+}
+function ttcRows(){
+  const all=sortedStarts();return all.slice().reverse().slice(0,6).map(s=>{
+    const nx=all[all.indexOf(s)+1],c=cycInfo(s),s0=dnum(s),e=nx?dnum(nx):dnum(todayS())+1,Lc=nx?e-s0:(c.Ov?c.Ov+14:effLen()),O=ovDay(Lc,c.P,c.Ov);
+    let lhd=null,sex=0,fs=0,preg=null;
+    for(let k=s0;k<e;k++){const dd=S.days[dstr(k)];if(!dd)continue;const n=k-s0+1;if(dd.lh===2&&!lhd)lhd=dstr(k);if(dd.sex){sex++;if(n>=O-5&&n<=O+1)fs++}if(dd.preg===1)preg=dstr(k)}
+    return`<li><span style="min-width:0"><b style="text-transform:capitalize">${esc(fmtL(s,{day:'numeric',month:'long'}))}</b><br><span class="muted small num">${nx?'cycle de '+(e-s0)+' j':'cycle en cours'} · règles ${c.P} j · ovulation jour ${O}${lhd?' (test positif le '+esc(shortD(lhd))+')':c.Ov?'':' (estimée)'} · rapports en fenêtre fertile : ${fs}${sex>fs?' sur '+sex:''}${preg?' · test de grossesse positif le '+esc(shortD(preg)):''}</span></span></li>`}).join('')}
+function vTrack(){
+  const waist=Object.keys(S.days).filter(k=>S.days[k].waist).sort().slice(-6).reverse();
+  const symC={};Object.keys(S.days).forEach(k=>(S.days[k].syms||[]).forEach(s=>{const p=phaseOf(k);const key=s+'|'+(p?p.ph:'x');symC[key]=(symC[key]||0)+1}));
+  const symTop=Object.entries(symC).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const ttcSec=ttc()?`<section class="card cyc"><h2>Projet bébé</h2>${sortedStarts().length?`<ul class="list">${ttcRows()}</ul>`:'<p class="muted small" style="margin:0">Enregistre tes règles pour voir les cycles.</p>'}</section>`:'';
+  return`${ttcSec}<section class="card"><h2>Poids</h2>${chartWeight()}${weeklyTable()}</section>
+  <section class="card"><h2>Énergie notée sur 14 jours</h2>${chartKcal()}</section>
+  <section class="card cyc"><h2>Selon la phase du cycle</h2>${phaseStats()}</section>
+  <section class="card"><h2>Tour de taille</h2>${waist.length?`<ul class="list">${waist.map(k=>`<li><span>${esc(shortD(k))}</span><b class="num">${fr(S.days[k].waist)} cm</b></li>`).join('')}</ul><p class="muted small" style="margin:0">À mesurer toutes les 2 à 4 semaines, dans les mêmes conditions.</p>`:'<p class="muted" style="margin:0">Aucune mesure. Saisis-la dans le bilan du jour.</p>'}</section>
+  <section class="card"><h2>Symptômes les plus fréquents</h2>${symTop.length?`<ul class="list">${symTop.map(([k,n])=>{const[s,p]=k.split('|');return`<li><span>${esc(s)} <span class="muted small">· ${p==='x'?'phase inconnue':'phase '+PH[p].n.toLowerCase()}</span></span><b class="num">${n} j</b></li>`}).join('')}</ul>`:'<p class="muted" style="margin:0">Aucun symptôme noté pour le moment.</p>'}</section>
+  <section class="card"><h3>Quand réévaluer</h3><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px"><li>Poids moyen stable après 3 à 4 semaines : vérifie d'abord portions, huiles, grignotages, pas et régularité avant de réduire les apports.</li><li>Fatigue persistante, baisse nette des performances, faim excessive, blessures répétées ou cycle qui se dérègle : réévalue le déficit et demande un avis médical ou diététique.</li></ul></section>`;
+}
+
+/* ---- Repères ---- */
+function calcBlock(){
+  const c=ui.calc,f=CONV.find(x=>x[0]===c.food)||CONV[0];let res='';
+  if(c.mode==='dry')res=`${r0(c.g*f[2])} à ${r0(c.g*f[3])} g cuits`;else res=`${r0(c.g/f[3])} à ${r0(c.g/f[2])} g secs`;
+  const coef=c.dry>0&&c.cooked>0?c.cooked/c.dry:0;
+  return`<section class="card"><h2>Sec ou cuit</h2><p class="muted" style="margin:0">Moyennes pratiques, pas des valeurs exactes. Les pommes de terre et patates douces se comptent au poids cru dans le menu.</p>
+  <div class="row"><label class="f">Aliment<select data-f="calc.food">${CONV.map(x=>`<option value="${x[0]}" ${x[0]===c.food?'selected':''}>${x[1]}</option>`).join('')}</select></label>
+  <label class="f">Sens<select data-f="calc.mode"><option value="dry" ${c.mode==='dry'?'selected':''}>Sec vers cuit</option><option value="cooked" ${c.mode==='cooked'?'selected':''}>Cuit vers sec</option></select></label>
+  <label class="f">Poids (g)<input type="number" min="0" data-f="calc.g" value="${c.g}" style="width:100px"></label></div>
+  <div class="phase-card" style="--pc:var(--color-sage)"><b class="num" style="font-size:1.2rem">${c.g} g ${c.mode==='dry'?'secs':'cuits'} ≈ ${res}</b></div>
+  <h3 style="margin-top:6px">Ta cuisson en lot</h3><p class="muted small" style="margin:0">Poids cuit total ÷ poids sec total = ton coefficient réel.</p>
+  <div class="row"><label class="f">Total sec (g)<input type="number" min="0" data-f="calc.dry" value="${c.dry}" style="width:100px"></label><label class="f">Total cuit (g)<input type="number" min="0" data-f="calc.cooked" value="${c.cooked}" style="width:100px"></label><label class="f">Portion sèche (g)<input type="number" min="0" data-f="calc.por" value="${c.por}" style="width:100px"></label></div>
+  <div class="phase-card" style="--pc:var(--color-sage)"><b class="num">${coef?`Coefficient ${fr(coef)} · une portion de ${c.por} g secs pèse environ ${r0(c.por*coef)} g cuits`:'Saisis les deux poids pour calculer.'}</b></div></section>`;
+}
+function vRef(){
+  const set=S.settings;
+  const bebe=ttc()?`<section class="card nutri"><h2>Alimentation et projet bébé</h2><p class="muted" style="margin:0">Repères généraux issus des recommandations françaises. Valide les compléments avec ton médecin, ta sage-femme ou ton pharmacien.</p>
+  <div class="tw"><table><tbody>
+  <tr><th>Acide folique (B9)</th><td>400 µg par jour, idéalement dès 4 semaines avant la conception et jusqu'à 12 semaines de grossesse. Une dose plus forte se prescrit dans certaines situations. Côté assiette : légumes verts, lentilles, pois chiches, agrumes, œufs.</td></tr>
+  <tr><th>Oméga 3</th><td>Deux portions de poisson par semaine dont une de poisson gras (sardine, maquereau, saumon). Les sardines en boîte conviennent. Évite les grands poissons prédateurs (espadon, requin, marlin) à cause du mercure.</td></tr>
+  <tr><th>Fer</th><td>Viande, légumineuses, œufs, associés à un aliment riche en vitamine C. Une prise de sang (ferritine) est utile avant de démarrer.</td></tr>
+  <tr><th>Iode</th><td>Poissons, produits laitiers, œufs, sel iodé. Un complément n'est à prendre que sur avis médical.</td></tr>
+  <tr><th>Vitamine D</th><td>Poissons gras, œufs, exposition au soleil. Une supplémentation se décide avec un médecin selon ton taux.</td></tr>
+  <tr><th>Zinc et sélénium</th><td>Œufs, fruits à coque (noix, amandes), graines, légumineuses, poissons.</td></tr>
+  <tr><th>Alcool et tabac</th><td>Zéro alcool et arrêt du tabac, dès maintenant. Demande de l'aide si besoin (Tabac info service : 3989).</td></tr>
+  <tr><th>Caféine</th><td>Maximum 200 mg par jour, soit environ 2 cafés. Pense aussi au thé, au cola et au chocolat.</td></tr>
+  <tr><th>Sécurité alimentaire</th><td>Bien cuire viandes et œufs, laver fruits et légumes, éviter fromages au lait cru, charcuterie crue, poisson et coquillages crus, foie. À suivre surtout dès la grossesse confirmée, c'est un bon réflexe dès maintenant. Fais vérifier ton immunité contre la toxoplasmose.</td></tr>
+  <tr><th>Poids et énergie</th><td>Une alimentation méditerranéenne est associée à une meilleure fertilité. Évite les régimes très restrictifs ou les déficits importants, qui peuvent dérégler l'ovulation. Garde l'énergie suffisante, surtout avec du sport.</td></tr></tbody></table></div></section>
+  <section class="card cyc"><h2>Conception : repères pratiques</h2><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">
+  <li><b>Fenêtre fertile :</b> les 5 jours avant l'ovulation et le jour de l'ovulation. Les 2 jours avant et le jour J sont les plus favorables.</li>
+  <li><b>Rapports :</b> tous les 1 à 2 jours pendant cette fenêtre. Inutile de viser un seul jour.</li>
+  <li><b>Test d'ovulation :</b> à faire chaque jour à partir de 4 à 5 jours avant l'ovulation estimée, l'après-midi, sans trop boire avant. Un test positif annonce l'ovulation dans 24 à 36 heures.</li>
+  <li><b>Glaire :</b> sèche, collante, crémeuse, puis claire et filante au plus fertile.</li>
+  <li><b>Test de grossesse :</b> à partir du jour du retard des règles, avec les urines du matin. Plus tôt, un résultat négatif n'est pas fiable.</li>
+  <li><b>Quand consulter :</b> après 12 mois d'essais sans grossesse. Plus tôt si cycles très irréguliers, règles absentes, douleurs importantes, ou si tu as plus de 35 ans (6 mois). Une consultation préconceptionnelle avec ton médecin ou une sage-femme est utile dès maintenant : vaccins, traitements en cours, bilan sanguin.</li></ul>
+  <p class="note" style="margin:0">Les tests d'ovulation peuvent rester positifs ou être trompeurs dans certaines situations (syndrome des ovaires polykystiques, par exemple). Cette application est un outil de suivi, pas un avis médical.</p></section>`:'';
+  return`${bebe}<section class="card"><h2>Repères du plan</h2>
+  <p class="muted" style="margin:0">Profil de référence : femme de 26 ans, 168 cm, 68 kg, travail de bureau, 3 à 4 séances de sport par semaine. Ce sont des points de départ à ajuster après 3 à 4 semaines.</p>
+  <div class="tw"><table><tbody>
+  <tr><th>Énergie</th><td>Environ ${set.kcal} kcal/jour en moyenne (dépense estimée 2 000 à 2 200 kcal)</td></tr>
+  <tr><th>Protéines</th><td>${set.pMin} à ${set.pMax} g/jour, soit 1,5 à 1,7 g/kg</td></tr>
+  <tr><th>Lipides</th><td>60 à 70 g/jour, ne pas trop réduire</td></tr>
+  <tr><th>Glucides</th><td>190 à 210 g/jour selon faim et entraînement</td></tr>
+  <tr><th>Fibres</th><td>Au moins 25 à 30 g/jour, en augmentant progressivement</td></tr>
+  <tr><th>Rythme</th><td>0,2 à 0,4 kg par semaine, un déficit modéré vaut mieux qu'une restriction forte</td></tr></tbody></table></div></section>
+  <section class="card"><h2>Les phases dans le plan</h2><div class="legend">${Object.keys(PH).map(k=>`<div style="--c:${PH[k].c}"><b>${PH[k].n}</b><div class="muted small">${PHASE_INFO[k].lead}</div></div>`).join('')}</div><p class="note" style="margin:0">${SCIENCE}</p></section>
+  ${calcBlock()}
+  <section class="card"><h2>Autour des entraînements</h2><div class="tw"><table><tbody>
+  <tr><th>1 h 30 à 2 h avant</th><td>Si le dernier repas est loin : banane, tartine de pain ou petit bol d'avoine ou de yaourt, selon tolérance.</td></tr>
+  <tr><th>Après la séance</th><td>Un repas avec protéines et féculents. Pas besoin de produit spécial si un repas est prévu.</td></tr>
+  <tr><th>Séance tardive</th><td>Garder le dîner après l'entraînement : protéines, féculents, légumes.</td></tr>
+  <tr><th>Jour de repos</th><td>Garder protéines, légumes et repas réguliers. Ajuster les féculents à l'appétit, sans restriction punitive.</td></tr></tbody></table></div></section>
+  <section class="card"><h2>Principes anti-inflammatoires</h2><p style="margin:0">Aucun régime n'éteint une inflammation à lui seul. Les données les plus solides concernent l'ensemble de l'alimentation, de type méditerranéen : aliments peu transformés, végétaux variés, céréales complètes, huile d'olive, fruits à coque, poissons (environ 2 portions par semaine, dont 1 de poisson gras) et au moins 5 portions de fruits et légumes par jour. À limiter sans interdire : charcuteries, boissons sucrées, fritures fréquentes, excès de produits ultra-transformés.</p></section>
+  <section class="warn"><b>Prudence.</b> Ce plan est un support général et ne remplace pas un suivi individuel. En cas de grossesse, d'allaitement, d'antécédents de troubles du comportement alimentaire, de maladie chronique, de règles très abondantes, de douleurs importantes ou de symptômes persistants, demande l'avis d'un professionnel de santé. Une perte de poids n'est pas toujours indiquée. Les calories et macronutriments affichés sont des estimations issues de valeurs moyennes.</section>
+  <section class="card"><h3>Références</h3><ul class="list">${REFS.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul></section>`;
+}
+
+/* ---- Modales ---- */
+function foodOpts(q){const n=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/(.)\1+/g,'$1').replace(/œ/g,'oe'),qq=n(q||'');const g={};
+  (()=>{const all=Object.keys(FOODS),ws=all.filter(k=>(' '+n(FOODS[k][0]).replace(/[^a-z0-9]+/g,' ')).includes(' '+qq));return ws.length?ws:all.filter(k=>n(FOODS[k][0]).includes(qq))})().sort((a,b)=>FOODS[a][0].localeCompare(FOODS[b][0],'fr')).forEach(k=>{(g[FOODS[k][5]]=g[FOODS[k][5]]||[]).push(k)});
+  const cats=[];Object.keys(FOODS).forEach(k=>{if(!cats.includes(FOODS[k][5]))cats.push(FOODS[k][5])});
+  return cats.filter(c=>g[c]).map(c=>`<optgroup label="${esc(c)}">${g[c].map(k=>`<option value="${k}">${esc(FOODS[k][0])}</option>`).join('')}</optgroup>`).join('')}
+function vModal(){
+  if(ui.modal==='add'){const rc=recents(),tot=dayTotals(ui.date);
+  const opts=q=>foodOpts(q);
+  return`<div class="overlay" data-a="mclose"><div class="sheet" role="dialog" aria-modal="true" aria-label="Ajouter un aliment" data-stop="1"><div class="row between"><h2>Ajouter un aliment</h2><button class="iconbtn" data-a="mclose">Terminer</button></div>
+  <div class="card" style="padding:12px;gap:8px;position:sticky;top:-18px;z-index:2"><div class="small muted">Restant, avec l'aliment en cours de saisie</div><div class="macros4" id="m-recap">${remCells(tot)}</div></div>
+  ${ui.addMsg?`<div class="warn" role="status">${esc(ui.addMsg)}</div>`:''}
+  <label class="f">Repas<select id="m-meal">${MKEYS.map(k=>`<option value="${k}" ${k===ui.addMeal?'selected':''}>${MEALN[k]}</option>`).join('')}</select></label>
+  <label class="f">Rechercher<input type="text" id="m-q" placeholder="poulet, riz, yaourt..." autocomplete="off"></label>
+  <div class="row"><label class="f" style="flex:1">Aliment<select id="m-food">${opts('')}</select></label>
+  <label class="f"><span id="m-ul">Poids (g)</span><input type="number" id="m-g" min="0.1" step="any" inputmode="decimal" data-m="1" value="100" style="width:100px"></label></div>
+  <div class="muted small" id="m-prev">Choisis un aliment et un poids.</div><div class="muted small">Valeurs pour 100 g d'après la table Ciqual 2025 (Anses), aliments courants.</div><button class="btn" data-a="addfood">Ajouter au repas</button>
+  ${rc.length?`<div><div class="small muted" style="margin-bottom:6px">Récents</div><div class="seg">${rc.map(([f,g])=>`<button class="pill" data-a="fill" data-fid="${f}" data-g="${r0(g)}">${esc(FOODS[f][0])} ${qtyTxt(f,g)}</button>`).join('')}</div></div>`:''}
+  <div><div class="small muted" style="margin-bottom:6px">Présélections courantes</div><div class="seg">${PRESETS.map(([f,l])=>`<button class="pill" data-a="fill" data-fid="${f}" data-g="${PORT[f]}">${esc(l)} · ${PORT[f]} g</button>`).join('')}</div></div>
+  <div class="note"><b>Copier un repas du menu</b><div class="row" style="margin-top:8px"><label class="f">Jour<select id="m-md">${MENU.map((m,i)=>`<option value="${i}" ${i===wdayIdx(ui.date)?'selected':''}>${m.d}</option>`).join('')}</select></label><label class="f">Repas<select id="m-mm">${MKEYS.map(k=>`<option value="${k}" ${k===ui.addMeal?'selected':''}>${MEALN[k]}</option>`).join('')}</select></label><button class="btn ghost" data-a="copymenu" style="align-self:flex-end">Ajouter tous les aliments</button></div><p class="muted small" style="margin:6px 0 0">Les poids restent modifiables ensuite dans la liste.</p></div>
+  <div class="note"><b>Plat ou aliment hors liste</b></div>
+  <label class="f">Nom<input type="text" id="m-name" placeholder="Restaurant, gâteau, apéritif..."></label>
+  <div class="grid2"><label class="f">kcal<input type="number" id="m-k" min="0" inputmode="numeric"></label><label class="f">Protéines (g)<input type="number" id="m-p" min="0" inputmode="numeric"></label><label class="f">Lipides (g)<input type="number" id="m-l" min="0" inputmode="numeric"></label><label class="f">Glucides (g)<input type="number" id="m-c" min="0" inputmode="numeric"></label><label class="f">dont sucres (g)<input type="number" id="m-sg" min="0" step="any" inputmode="decimal"></label><label class="f">Sel (g)<input type="number" id="m-sl" min="0" step="any" inputmode="decimal"></label></div>
+  <button class="btn ghost" data-a="addmanual">Ajouter ce plat</button></div></div>`}
+  if(ui.modal==='settings')return`<div class="overlay" data-a="mclose"><div class="sheet" role="dialog" aria-modal="true" aria-label="Réglages" data-stop="1"><div class="row between"><h2>Réglages</h2><button class="iconbtn" data-a="mclose">Fermer</button></div>
+  <div class="grid2"><label class="f">Durée du cycle (jours)<input type="number" id="s-cl" min="21" max="45" value="${S.settings.cycleLen}"></label><label class="f">Durée des règles (jours)<input type="number" id="s-pl" min="2" max="10" value="${S.settings.periodLen}"></label>
+  <label class="f">Cible énergie (kcal)<input type="number" id="s-k" min="1000" max="4000" value="${S.settings.kcal}"></label><label class="f">Protéines min–max (g)<span class="row" style="flex-wrap:nowrap"><input type="number" id="s-pmin" min="30" max="300" value="${S.settings.pMin}" style="width:50%"><input type="number" id="s-pmax" min="30" max="300" value="${S.settings.pMax}" style="width:50%"></span></label></div>
+  <label class="check"><input type="checkbox" id="s-ttc" ${ttc()?'checked':''}><span>Projet bébé : suivi de la fertilité et conseils</span></label>
+  <button class="btn" data-a="savesettings">Enregistrer les réglages</button>
+  <div class="note"><b>Sauvegarde</b><p class="muted small" style="margin:4px 0 8px">Tes données restent dans ce navigateur, sur cet appareil. Copie la sauvegarde pour la garder ou la remettre ailleurs.</p>
+  <textarea id="s-export" readonly rows="3">${esc(JSON.stringify(S))}</textarea><div class="row" style="margin-top:8px"><button class="btn ghost" data-a="copyexport">Copier la sauvegarde</button><span class="muted small" id="s-msg"></span></div></div>
+  <label class="f">Restaurer à partir d'une sauvegarde<textarea id="s-import" rows="3" placeholder="Colle ici la sauvegarde copiée"></textarea></label>
+  <div class="row"><button class="btn ghost" data-a="doimport">Restaurer</button>${ui.confirmReset?`<button class="btn danger" data-a="reset2">Confirmer l'effacement de toutes les données</button>`:`<button class="btn danger" data-a="reset1">Tout effacer</button>`}</div></div></div>`;
+  return'';
+}
+
+/* ---------- Actions ---------- */
+let idc=Date.now();
+function addStart(ds){if(!S.starts.includes(ds))S.starts.push(ds);const d=day(ds);if(d.flow==null)d.flow=1}
+const clickH={
+ tab:t=>{ui.tab=t.dataset.v;window.scrollTo(0,0)},
+ dnav:t=>{const n=addD(ui.date,+t.dataset.v);if(dnum(n)<=dnum(todayS())+7)ui.date=n;ui.calMonth=ui.date.slice(0,7)},
+ dtoday:()=>{ui.date=todayS()},
+ onboard:()=>{const v=document.getElementById('ob-date').value,l=+document.getElementById('ob-len').value;if(!v)return;S.settings.cycleLen=Math.min(45,Math.max(21,l||28));addStart(v);ui.calMonth=v.slice(0,7)},
+ start:()=>{addStart(ui.date)},
+ unstart:()=>{S.starts=S.starts.filter(s=>s!==ui.date)},
+ addstart:()=>{const v=document.getElementById('st-date').value;if(v)addStart(v)},
+ delstart:t=>{S.starts=S.starts.filter(s=>s!==t.dataset.v)},
+ addopen:t=>{ui.modal='add';ui.addMeal=t.dataset.v||'pdj';ui.addMsg=''},mclose:t=>{ui.modal=null;ui.confirmReset=false;ui.addMsg=''},
+ fill:t=>{const s=document.getElementById('m-food');s.innerHTML=foodOpts('');document.getElementById('m-q').value='';s.value=t.dataset.fid;setQty(t.dataset.fid,+t.dataset.g);prevUpd();return'keep'},
+ addfood:()=>{const f=document.getElementById('m-food').value,g=readG(),m=document.getElementById('m-meal').value;if(!f||!(g>0))return'keep';
+  (day(ui.date).log=day(ui.date).log||[]).push(mkEntry(m,f,g));ui.addMeal=m;ui.addMsg=`Ajouté : ${FOODS[f][0]} ${qtyTxt(f,g)} (${MEALN[m].toLowerCase()})`},
+ copymenu:()=>{const mi=+document.getElementById('m-md').value,k=document.getElementById('m-mm').value,d=day(ui.date);d.log=d.log||[];MENU[mi].m[k].forEach(i=>d.log.push(mkEntry(k,i.f,i.g)));ui.addMeal=k;ui.addMsg=`Ajouté : ${MEALN[k].toLowerCase()} du ${MENU[mi].d.toLowerCase()}`},
+ addmanual:()=>{const g=id=>+document.getElementById(id).value||0,n=document.getElementById('m-name').value.trim(),k=g('m-k'),m=document.getElementById('m-meal').value;if(!n||!(k>=0))return'keep';
+  (day(ui.date).log=day(ui.date).log||[]).push({id:'x'+(idc++),meal:m,n,k,p:g('m-p'),f:g('m-l'),c:g('m-c'),sg:g('m-sg'),sl:g('m-sl')});ui.addMeal=m;ui.addMsg='Ajouté : '+n},
+ delentry:t=>{const d=day(ui.date);d.log=(d.log||[]).filter(e=>e.id!==t.dataset.v)},
+ snack:t=>{const s=SNACKS[+t.dataset.v],m=sumI(s.it.map(([f,g])=>({f,g})));(day(ui.date).log=day(ui.date).log||[]).push({id:'x'+(idc++),meal:'col',n:'Collation : '+s.n,k:m.k,p:m.p,f:m.f,c:m.c,sg:m.sg,sl:m.sl})},
+ rate:t=>{const d=day(ui.date),f=t.dataset.f,v=+t.dataset.v;d[f]=d[f]===v?undefined:v},
+ flow:t=>{const d=day(ui.date),v=+t.dataset.v;d.flow=d.flow===v?undefined:v},
+ sym:t=>{const d=day(ui.date),s=t.dataset.v;d.syms=d.syms||[];d.syms=d.syms.includes(s)?d.syms.filter(x=>x!==s):[...d.syms,s]},
+ water:t=>{const d=day(ui.date);d.water=Math.max(0,(d.water||0)+(+t.dataset.v))},
+ sport:()=>{const d=day(ui.date);d.sport=!d.sport},
+ 'wheel-today':()=>{ui.wheelDay=null},
+ 'wheel-open':t=>{ui.date=t.dataset.v;ui.tab='today';window.scrollTo(0,0)},
+ 'wheel-set':t=>{const d=+t.dataset.v,T=todayS(),ns=addD(T,-(d-1)),st=sortedStarts();if(!st.length)return'keep';const last=st[st.length-1],prev=st[st.length-2];
+  if(prev&&dnum(ns)<dnum(prev)+14)return'keep';S.starts=S.starts.filter(s=>s!==last);S.starts.push(ns);ui.wheelDay=null},
+ calm:t=>{const[y,m]=ui.calMonth.split('-').map(Number);const n=new Date(Date.UTC(y,m-1+(+t.dataset.v),1));ui.calMonth=n.getUTCFullYear()+'-'+pad(n.getUTCMonth()+1)},
+ calday:t=>{ui.date=t.dataset.v;ui.tab='today';window.scrollTo(0,0)},
+ tog:t=>{const d=day(ui.date),f=t.dataset.f;d[f]=d[f]?undefined:true},
+ pend:()=>{const p=phaseOf(ui.date);if(!p||!p.start)return'keep';S.plen=S.plen||{};S.plen[p.start]=Math.min(10,Math.max(2,p.day))},
+ pnext:()=>{const p=phaseOf(ui.date);if(!p||!p.start)return'keep';S.plen=S.plen||{};S.plen[p.start]=Math.min(10,Math.max(2,p.day+1))},
+ shopadd:()=>{const el=document.getElementById('shop-new'),t=(el.value||'').trim();if(!t)return'keep';S.shopList=S.shopList||[];S.shopList.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),t,on:0});el.value=''},
+ shopdel:t=>{S.shopList=(S.shopList||[]).filter(x=>x.id!==t.dataset.v)},
+ shopreset:()=>{(S.shopList||[]).forEach(x=>x.on=0)},
+ shopclear:()=>{S.shopList=[]},
+ settings:()=>{ui.modal='settings'},
+ savesettings:()=>{const g=id=>+document.getElementById(id).value,s=S.settings,cl=g('s-cl'),pl=g('s-pl'),k=g('s-k'),a=g('s-pmin'),b=g('s-pmax');
+  if(cl>=21&&cl<=45)s.cycleLen=cl;if(pl>=2&&pl<=10)s.periodLen=pl;if(k>=1000&&k<=4000)s.kcal=k;if(a>0&&b>=a){s.pMin=a;s.pMax=b}s.ttc=!!document.getElementById('s-ttc').checked;ui.modal=null},
+ doimport:()=>{try{const o=JSON.parse(document.getElementById('s-import').value);if(!o||o.v!==1||typeof o.days!=='object'||!Array.isArray(o.starts))throw 0;S=Object.assign(DEF(),o);S.settings=Object.assign(DEF().settings,o.settings);ui.modal=null}catch(e){const m=document.getElementById('s-msg');if(m)m.textContent='Sauvegarde non reconnue.';return'keep'}},
+ reset1:()=>{ui.confirmReset=true},
+ reset2:()=>{S=DEF();ui.confirmReset=false;ui.modal=null;ui.date=todayS()}
+};
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-a]');if(!t)return;
+  if(t.classList.contains('overlay')&&e.target!==t)return;
+  const a=t.dataset.a;
+  if(a==='copyexport'){const ta=document.getElementById('s-export'),m=document.getElementById('s-msg');ta.select();
+    (async()=>{try{await navigator.clipboard.writeText(ta.value);m.textContent='Copié.'}catch(x){m.textContent='Sélectionne le texte et copie-le.'}})();return}
+  const h=clickH[a];if(!h)return;const r=h(t);if(r==='keep')return;save();const y=window.scrollY;render();window.scrollTo(0,y);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='shop-new'){e.preventDefault();document.querySelector('[data-a=shopadd]').click()}});
+document.addEventListener('change',e=>{
+  const t=e.target;if(!t.dataset||!t.dataset.f)return;const f=t.dataset.f;
+  if(f==='logg'){const d=day(ui.date),i=(d.log||[]).findIndex(e=>e.id===t.dataset.id),g=(+t.value)*(+t.dataset.m||1);if(i>=0&&g>0){const o=d.log[i];d.log[i]=Object.assign(mkEntry(o.meal,o.fid,g),{id:o.id})}}
+  else if(f==='weight'||f==='waist'){const v=parseFloat(String(t.value).replace(',','.'));day(ui.date)[f]=v>0?v:undefined}
+  else if(f==='plen'){const v=Math.round(+t.value);S.plen=S.plen||{};if(v>=2&&v<=10)S.plen[t.dataset.id]=v}
+  else if(f==='sportType'||f==='note'){day(ui.date)[f]=t.value}
+  else if(f==='shopi'){const x=(S.shopList||[]).find(x=>x.id===t.dataset.id);if(x)x.on=t.checked?1:0}
+  else if(f.startsWith('calc.')){const k=f.slice(5);ui.calc[k]=(k==='food'||k==='mode')?t.value:(+t.value||0)}
+  save();const y=window.scrollY;render();window.scrollTo(0,y);
+});
+function setQty(f,g){const l=isLiq(f),i=document.getElementById('m-g'),u=document.getElementById('m-ul');if(!i||!u)return;u.textContent=l?'Volume (cl)':'Poids (g)';i.dataset.m=l?10:1;i.value=l?r1(g/10):r0(g)}
+const readG=()=>(+document.getElementById('m-g').value)*(+document.getElementById('m-g').dataset.m||1);
+function prevUpd(){const f=document.getElementById('m-food'),gi=document.getElementById('m-g'),p=document.getElementById('m-prev'),r=document.getElementById('m-recap');if(!f||!gi||!p)return;
+  const g=readG();if(!f.value||!(g>0)){p.textContent='Choisis un aliment et un poids.';return}
+  const m=mac(f.value,g);p.textContent=`${FOODS[f.value][0]} ${qtyTxt(f.value,g)} : ${r0(m.k)} kcal · P ${r0(m.p)} g · L ${r0(m.f)} g · G ${r0(m.c)} g`;r.innerHTML=remCells(dayTotals(ui.date),m)}
+document.addEventListener('input',e=>{const id=e.target.id;
+  if(id==='m-q'){const s=document.getElementById('m-food');s.innerHTML=foodOpts(e.target.value);if(s.value)setQty(s.value,PORT[s.value]||100);prevUpd()}
+  else if(id==='m-g')prevUpd()});
+document.addEventListener('change',e=>{if(e.target.id==='m-food'){setQty(e.target.value,PORT[e.target.value]||100);prevUpd()}});
+let wdrag=false;
+function wheelSet(d){const el=document.getElementById('wheel');if(!el)return;const L=wheelL();d=Math.min(L,Math.max(1,d));if(d===ui.wheelDay)return;ui.wheelDay=d;el.innerHTML=wheelSVG(d);el.setAttribute('aria-valuenow',d);document.getElementById('wheel-info').innerHTML=wheelInfo(d)}
+function wheelAt(e,el){const r=el.querySelector('svg').getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2);if(Math.hypot(x,y)<r.width*0.2)return null;let a=Math.atan2(y,x)+Math.PI/2;if(a<0)a+=2*Math.PI;const L=wheelL();return Math.min(L,Math.floor(a/(2*Math.PI)*L)+1)}
+document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('#wheel');if(!el)return;wdrag=true;try{el.setPointerCapture(e.pointerId)}catch(x){}const d=wheelAt(e,el);if(d)wheelSet(d)});
+document.addEventListener('pointermove',e=>{if(!wdrag)return;const el=document.getElementById('wheel');if(!el)return;const d=wheelAt(e,el);if(d)wheelSet(d)});
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{wdrag=false}));
+document.addEventListener('keydown',e=>{const el=document.getElementById('wheel');if(el&&document.activeElement===el&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();const L=wheelL(),c=wheelSel();wheelSet(((c-1+(e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1)+L)%L)+1)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.modal){ui.modal=null;ui.confirmReset=false;ui.addMsg='';render()}});
+
+/* ---------- Démarrage ---------- */
+function migrate(){Object.keys(S.days).forEach(ds=>{const d=S.days[ds];if(!d.eaten&&!d.extras)return;d.log=d.log||[];
+  const mi=d.menuDay!=null?d.menuDay:wdayIdx(ds);MKEYS.forEach(k=>{if(d.eaten&&d.eaten[k])MENU[mi].m[k].forEach(i=>d.log.push(mkEntry(k,i.f,i.g)))});
+  (d.extras||[]).forEach(x=>d.log.push({id:x.id,meal:'col',n:x.n,k:x.k,p:x.p,f:x.f,c:x.c}));delete d.eaten;delete d.extras;delete d.menuDay});save()}
+function fixEntries(){let ch=false;Object.keys(S.days).forEach(ds=>(S.days[ds].log||[]).forEach((e,i,a)=>{if(e.sg===undefined){ch=true;if(e.fid&&FOODS[e.fid]){const m=mac(e.fid,e.g);e.sg=m.sg;e.sl=m.sl}else{e.sg=0;e.sl=0}}}));if(ch)save()}
+function start(d){
+  const l=load();
+  if(l){S=Object.assign(DEF(),l);S.settings=Object.assign(DEF().settings,l.settings)}
+  else if(d&&d.state&&d.state.v===1){S=Object.assign(DEF(),d.state)}
+  migrate();fixEntries();render();
+}
+const hot=self.claude&&self.claude.hot;
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data?hot.data:{});
+</script>
+</body>
+</html>
